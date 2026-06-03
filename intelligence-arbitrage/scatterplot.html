@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligence Arbitrage — Accuracy × Cost</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+    }
+    button { font-family: inherit; cursor: pointer; }
+  </style>
+</head>
+<body>
+<nav style="background:#1a1d27;border-bottom:1px solid #2e3345;padding:0.75rem 1.5rem;display:flex;gap:1.5rem;align-items:center;font-size:0.875rem;">
+  <span style="color:#6c8cff;font-weight:600;">Intelligence Arbitrage</span>
+  <a href="index.html" style="color:#8b8fa3;text-decoration:none;">Dashboard</a>
+  <a href="scatterplot.html" style="color:#6c8cff;text-decoration:none;">Scatterplot</a>
+  <a href="calculator.html" style="color:#8b8fa3;text-decoration:none;">Calculator</a>
+  <a href="docs.html" style="color:#8b8fa3;text-decoration:none;">Documentation</a>
+</nav>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useCallback } = React;
+
+// ── Data ──────────────────────────────────────────────────────────────────────
+const MODELS = [
+  { id: "phi4",       label: "Phi-4 (14B)",  color: "#3b82f6", cost: 0.50 },
+  { id: "mistral",    label: "Mistral 7B",   color: "#f97316", cost: 0.30 },
+  { id: "qwen2.5_7b", label: "Qwen 2.5-7B", color: "#22c55e", cost: 0.30 },
+  { id: "gpt-4o",     label: "GPT-4o",       color: "#a855f7", cost: 15.00 },
+  { id: "gpt-5.2",    label: "GPT-5.2",      color: "#ef4444", cost: 20.00 },
+];
+
+const ACCURACY = {
+  "phi4":       { agentic:{base:0.795,mipro:0.795}, analysis:{base:0.880,mipro:0.880}, rag:{base:0.825,mipro:0.855}, synthesis:{base:0.915,mipro:0.955} },
+  "mistral":    { agentic:{base:0.530,mipro:0.665}, analysis:{base:0.830,mipro:0.860}, rag:{base:0.750,mipro:0.750}, synthesis:{base:0.980,mipro:0.975} },
+  "qwen2.5_7b": { agentic:{base:0.685,mipro:0.735}, analysis:{base:0.880,mipro:0.875}, rag:{base:0.835,mipro:0.870}, synthesis:{base:0.965,mipro:0.965} },
+  "gpt-4o":     { agentic:{base:0.810,mipro:0.830}, analysis:{base:0.915,mipro:0.915}, rag:{base:0.860,mipro:0.900}, synthesis:{base:0.975,mipro:0.980} },
+  "gpt-5.2":    { agentic:{base:0.795,mipro:0.795}, analysis:{base:0.950,mipro:0.950}, rag:{base:0.820,mipro:0.870}, synthesis:{base:0.815,mipro:0.935} },
+};
+
+const TASKS = [
+  { id: "agentic",   label: "Agentic",   desc: "Multi-hop reasoning · StrategyQA · n=200" },
+  { id: "analysis",  label: "Analysis",  desc: "Boolean QA · BoolQ · n=200" },
+  { id: "rag",       label: "RAG",       desc: "Retrieval QA · SQuAD · n=200" },
+  { id: "synthesis", label: "Synthesis", desc: "Summarization binarized at F1≥0.35 · XSum · n=200" },
+];
+
+// ── Chart geometry ────────────────────────────────────────────────────────────
+const W = 720, H = 400;
+const M = { top: 24, right: 110, bottom: 52, left: 60 };
+const CW = W - M.left - M.right;  // chart area width
+const CH = H - M.top - M.bottom;  // chart area height
+
+const X_MIN = 0.1, X_MAX = 30;
+const Y_MIN = 0.50, Y_MAX = 1.00;
+const X_TICKS = [0.1, 0.3, 1, 3, 10, 30];
+const Y_TICKS = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0];
+const DOT_R = 7;
+
+// Log-scale X mapping
+const xp = v => M.left + (Math.log10(v) - Math.log10(X_MIN)) / (Math.log10(X_MAX) - Math.log10(X_MIN)) * CW;
+// Linear Y mapping (inverted: higher acc → smaller y pixel)
+const yp = v => M.top + (1 - (v - Y_MIN) / (Y_MAX - Y_MIN)) * CH;
+
+// ── Scatterplot ───────────────────────────────────────────────────────────────
+function Scatterplot() {
+  const [task, setTask]       = useState("analysis");
+  const [tooltip, setTooltip] = useState(null); // { x, y, model, type, acc, cost }
+
+  const taskInfo      = TASKS.find(t => t.id === task);
+  const gpt4oBaseline = ACCURACY["gpt-4o"][task].base;
+
+  const handleDotEnter = useCallback((e, model, type, acc, cost) => {
+    const svgRect = e.currentTarget.ownerSVGElement.getBoundingClientRect();
+    setTooltip({
+      x: e.clientX - svgRect.left,
+      y: e.clientY - svgRect.top,
+      model, type, acc, cost,
+    });
+  }, []);
+
+  const handleDotLeave = useCallback(() => setTooltip(null), []);
+
+  return (
+    <div style={{ maxWidth: "820px", margin: "0 auto" }}>
+
+      {/* Header */}
+      <div style={{ marginBottom: "1.75rem" }}>
+        <div style={{ fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: "#60a5fa", marginBottom: "0.4rem" }}>
+          Intelligence Arbitrage
+        </div>
+        <div style={{ fontSize: "1.6rem", fontWeight: 700, color: "#f8fafc", lineHeight: 1.2, marginBottom: "0.45rem" }}>
+          Accuracy × Cost Tradeoff
+        </div>
+        <div style={{ fontSize: "0.84rem", color: "#64748b", lineHeight: 1.5 }}>
+          Hollow = CoT baseline &nbsp;·&nbsp; Filled = MIPROv2 optimized &nbsp;·&nbsp; Arrow = optimization lift &nbsp;·&nbsp;
+          <span style={{ color: "#22c55e" }}>Green zone</span> = cheaper <em>and</em> more accurate than GPT-4o baseline
+        </div>
+      </div>
+
+      {/* Task tabs */}
+      <div style={{ display: "flex", gap: "0.4rem", flexWrap: "wrap", marginBottom: "1.25rem", alignItems: "center" }}>
+        {TASKS.map(t => (
+          <button key={t.id} onClick={() => setTask(t.id)} style={{
+            padding: "0.35rem 0.9rem",
+            borderRadius: "6px",
+            border: task === t.id ? "1px solid #1d4ed8" : "1px solid #334155",
+            background: task === t.id ? "#1d4ed8" : "transparent",
+            color: task === t.id ? "#fff" : "#94a3b8",
+            fontSize: "0.82rem", fontWeight: task === t.id ? 600 : 400,
+            transition: "all 0.15s",
+          }}>
+            {t.label}
+          </button>
+        ))}
+        <span style={{ fontSize: "0.74rem", color: "#334155", paddingLeft: "0.25rem" }}>
+          {taskInfo.desc}
+        </span>
+      </div>
+
+      {/* Chart */}
+      <div style={{ background: "#111827", border: "1px solid #1e293b", borderRadius: "12px", padding: "0.75rem", position: "relative" }}>
+        <svg width={W} height={H} style={{ display: "block", overflow: "visible" }}>
+
+          {/* ── Grid lines ── */}
+          {Y_TICKS.map(v => (
+            <line key={v}
+              x1={M.left} y1={yp(v)} x2={M.left + CW} y2={yp(v)}
+              stroke="#1e293b" strokeWidth={1}
+            />
+          ))}
+          {X_TICKS.map(v => (
+            <line key={v}
+              x1={xp(v)} y1={M.top} x2={xp(v)} y2={M.top + CH}
+              stroke="#1e293b" strokeWidth={1}
+            />
+          ))}
+
+          {/* ── Axes ── */}
+          <line x1={M.left} y1={M.top} x2={M.left} y2={M.top + CH} stroke="#2d3748" strokeWidth={1} />
+          <line x1={M.left} y1={M.top + CH} x2={M.left + CW} y2={M.top + CH} stroke="#2d3748" strokeWidth={1} />
+
+          {/* ── X tick labels ── */}
+          {X_TICKS.map(v => (
+            <text key={v} x={xp(v)} y={M.top + CH + 18} textAnchor="middle" fill="#64748b" fontSize={11}>
+              ${v < 1 ? v : v >= 10 ? v : v}
+            </text>
+          ))}
+          <text x={M.left + CW / 2} y={H - 6} textAnchor="middle" fill="#475569" fontSize={11}>
+            Cost per 1,000 calls (log scale)
+          </text>
+
+          {/* ── Y tick labels ── */}
+          {Y_TICKS.map(v => (
+            <text key={v} x={M.left - 10} y={yp(v) + 4} textAnchor="end" fill="#64748b" fontSize={11}>
+              {(v * 100).toFixed(0)}%
+            </text>
+          ))}
+          <text
+            x={15} y={M.top + CH / 2}
+            textAnchor="middle" fill="#475569" fontSize={11}
+            transform={`rotate(-90, 15, ${M.top + CH / 2})`}
+          >
+            Accuracy
+          </text>
+
+          {/* ── Arbitrage zone ── */}
+          {(() => {
+            const x0 = xp(X_MIN);
+            const x1 = xp(15.0);  // gpt-4o cost boundary
+            const y0 = yp(Y_MAX);
+            const y1 = yp(gpt4oBaseline);
+            return (
+              <g>
+                <rect x={x0} y={y0} width={x1 - x0} height={y1 - y0}
+                  fill="#22c55e" fillOpacity={0.07}
+                  stroke="#22c55e" strokeOpacity={0.25}
+                  strokeWidth={1} strokeDasharray="6 3"
+                />
+                <text x={x0 + 8} y={y0 + 15} fill="#22c55e" fillOpacity={0.55}
+                  fontSize={10} fontWeight={700} letterSpacing={0.8}>
+                  ARBITRAGE ZONE
+                </text>
+              </g>
+            );
+          })()}
+
+          {/* ── GPT-4o baseline reference line ── */}
+          <line
+            x1={M.left} y1={yp(gpt4oBaseline)}
+            x2={M.left + CW} y2={yp(gpt4oBaseline)}
+            stroke="#a855f7" strokeWidth={1.5} strokeDasharray="6 3" strokeOpacity={0.55}
+          />
+          <text x={M.left + CW + 6} y={yp(gpt4oBaseline) + 4}
+            fill="#a855f7" fontSize={10} fillOpacity={0.8}>
+            GPT-4o base
+          </text>
+          <text x={M.left + CW + 6} y={yp(gpt4oBaseline) + 15}
+            fill="#a855f7" fontSize={10} fillOpacity={0.6}>
+            {(gpt4oBaseline * 100).toFixed(1)}%
+          </text>
+
+          {/* ── Arrowhead marker defs ── */}
+          <defs>
+            {MODELS.map(m => {
+              const sid = m.id.replace(/[^a-z0-9]/gi, "-");
+              return (
+                <marker key={m.id} id={`ah-${sid}`}
+                  markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
+                  <path d="M0,0 L7,3.5 L0,7 Z" fill={m.color} fillOpacity={0.8} />
+                </marker>
+              );
+            })}
+          </defs>
+
+          {/* ── Arrows (base → mipro) ── */}
+          {MODELS.map(m => {
+            const baseAcc  = ACCURACY[m.id][task].base;
+            const miproAcc = ACCURACY[m.id][task].mipro;
+            if (Math.abs(miproAcc - baseAcc) < 0.005) return null;
+
+            const x  = xp(m.cost);
+            const y1 = yp(baseAcc);
+            const y2 = yp(miproAcc);
+            const gap = DOT_R + 4;
+            const up  = y2 < y1;
+            const sid = m.id.replace(/[^a-z0-9]/gi, "-");
+
+            return (
+              <line key={m.id}
+                x1={x} y1={up ? y1 - gap : y1 + gap}
+                x2={x} y2={up ? y2 + gap : y2 - gap}
+                stroke={m.color} strokeWidth={2} strokeOpacity={0.6}
+                markerEnd={`url(#ah-${sid})`}
+              />
+            );
+          })}
+
+          {/* ── Dots ── */}
+          {MODELS.map(m => {
+            const baseAcc  = ACCURACY[m.id][task].base;
+            const miproAcc = ACCURACY[m.id][task].mipro;
+            const x = xp(m.cost);
+            return (
+              <g key={m.id}>
+                {/* Baseline: hollow */}
+                <circle cx={x} cy={yp(baseAcc)} r={DOT_R}
+                  fill="#111827" stroke={m.color} strokeWidth={2.5}
+                  style={{ cursor: "pointer" }}
+                  onMouseEnter={e => handleDotEnter(e, m.id, "base", baseAcc, m.cost)}
+                  onMouseLeave={handleDotLeave}
+                />
+                {/* MIPROv2: filled */}
+                <circle cx={x} cy={yp(miproAcc)} r={DOT_R}
+                  fill={m.color} stroke={m.color} strokeWidth={2}
+                  style={{ cursor: "pointer" }}
+                  onMouseEnter={e => handleDotEnter(e, m.id, "mipro", miproAcc, m.cost)}
+                  onMouseLeave={handleDotLeave}
+                />
+              </g>
+            );
+          })}
+
+          {/* ── Tooltip ── */}
+          {tooltip && (() => {
+            const model = MODELS.find(m => m.id === tooltip.model);
+            const isMipro = tooltip.type === "mipro";
+            const tx = tooltip.x + 14;
+            const ty = tooltip.y - 10;
+            const bw = 148, bh = 72;
+            // Nudge left if too close to right edge
+            const fx = tx + bw > W ? tooltip.x - bw - 10 : tx;
+            return (
+              <g>
+                <rect x={fx} y={ty} width={bw} height={bh} rx={6}
+                  fill="#1e293b" stroke="#334155" strokeWidth={1}
+                  filter="url(#shadow)"
+                />
+                <text x={fx + 10} y={ty + 18} fill={model.color} fontSize={12} fontWeight={700}>
+                  {model.label}
+                </text>
+                <text x={fx + 10} y={ty + 33} fill={isMipro ? "#4ade80" : "#94a3b8"} fontSize={10}>
+                  {isMipro ? "● MIPROv2 (optimized)" : "○ CoT baseline"}
+                </text>
+                <text x={fx + 10} y={ty + 49} fill="#e2e8f0" fontSize={11}>
+                  Accuracy: {(tooltip.acc * 100).toFixed(1)}%
+                </text>
+                <text x={fx + 10} y={ty + 63} fill="#94a3b8" fontSize={11}>
+                  Cost: ${tooltip.cost}/1K calls
+                </text>
+              </g>
+            );
+          })()}
+
+          <defs>
+            <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="4" stdDeviation="8" floodColor="#000" floodOpacity="0.5" />
+            </filter>
+          </defs>
+
+        </svg>
+      </div>
+
+      {/* Legend */}
+      <div style={{ display: "flex", gap: "1.25rem", flexWrap: "wrap", marginTop: "1rem", paddingLeft: "3.5rem", alignItems: "center" }}>
+        {MODELS.map(m => (
+          <div key={m.id} style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.78rem" }}>
+            <svg width="32" height="14">
+              <circle cx="6"  cy="7" r="5" fill="#111827" stroke={m.color} strokeWidth="2" />
+              <line x1="13" y1="7" x2="18" y2="7" stroke={m.color} strokeWidth="1.5" strokeOpacity="0.6" />
+              <polygon points="16,4.5 21,7 16,9.5" fill={m.color} fillOpacity="0.8" />
+              <circle cx="27" cy="7" r="5" fill={m.color} />
+            </svg>
+            <span style={{ color: m.color, fontWeight: 600 }}>{m.label}</span>
+          </div>
+        ))}
+        <div style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.78rem", color: "#64748b" }}>
+          <svg width="22" height="14">
+            <rect x="0" y="1" width="22" height="12" rx="2"
+              fill="#22c55e" fillOpacity={0.15}
+              stroke="#22c55e" strokeOpacity={0.4}
+              strokeWidth={1} strokeDasharray="4 2" />
+          </svg>
+          Arbitrage zone
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div style={{ marginTop: "1.25rem", fontSize: "0.7rem", color: "#334155", lineHeight: 1.7 }}>
+        Data: n=200 holdout, seed=42. McNemar's exact test, Bonferroni-corrected α=0.0025.
+        Significant lifts: Mistral+MIPROv2 on Agentic (p&lt;0.0001), GPT-5.2+MIPROv2 on Synthesis (p&lt;0.0001).
+        Pricing: OpenAI list prices; RunPod A10G serverless for budget models.
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Scatterplot />);
+</script>
+</body>
+</html>

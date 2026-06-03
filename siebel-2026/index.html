@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Don't Be the Siebel of 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ─── Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #FAFAFA;
+  --hero-bg:     #0F1729;
+  --hero-text:   #FFFFFF;
+  --surface:     #FFFFFF;
+  --border:      #E5E7EB;
+  --shadow:      0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:   0 4px 20px rgba(0,0,0,.07);
+
+  --text-1:      #111827;
+  --text-2:      #6B7280;
+  --text-3:      #9CA3AF;
+
+  --red:         #DC2626;
+  --red-light:   #FEF2F2;
+  --red-border:  #FECACA;
+  --blue:        #1D4ED8;
+  --blue-light:  #EFF6FF;
+  --blue-border: #BFDBFE;
+  --navy:        #0F1729;
+  --navy-light:  #1E293B;
+
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --radius:    8px;
+  --radius-lg: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: 18px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── Animations ─── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(32px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate {
+  opacity: 0;
+  animation: fadeUp .8s ease forwards;
+}
+
+.animate-delay-1 { animation-delay: .15s; }
+.animate-delay-2 { animation-delay: .3s; }
+.animate-delay-3 { animation-delay: .45s; }
+.animate-delay-4 { animation-delay: .6s; }
+
+/* ─── Hero ─── */
+.hero {
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  padding: 120px 32px 100px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 60% 40%, rgba(220,38,38,.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 30% 70%, rgba(29,78,216,.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.hero-content {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hero-eyebrow {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.45);
+  margin-bottom: 28px;
+}
+
+.hero h1 {
+  font-size: clamp(44px, 7vw, 72px);
+  font-weight: 900;
+  letter-spacing: -.04em;
+  line-height: 1.0;
+  margin-bottom: 28px;
+}
+
+.hero h1 .red { color: var(--red); }
+
+.hero-sub {
+  font-size: 20px;
+  color: rgba(255,255,255,.6);
+  max-width: 540px;
+  margin: 0 auto 44px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
+.hero-meta {
+  font-size: 14px;
+  color: rgba(255,255,255,.35);
+  font-weight: 500;
+}
+
+/* ─── Content container ─── */
+.content {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ─── Section ─── */
+.section {
+  padding: 80px 0;
+}
+
+.section + .section {
+  border-top: 1px solid var(--border);
+}
+
+.section-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 16px;
+}
+
+.section-label.red { color: var(--red); }
+.section-label.blue { color: var(--blue); }
+
+h2 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  color: var(--text-1);
+  margin-bottom: 24px;
+}
+
+h3 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  color: var(--text-1);
+  margin-bottom: 12px;
+}
+
+p + p { margin-top: 20px; }
+
+/* ─── Pull Quote ─── */
+.pull-quote {
+  padding: 56px 0;
+  text-align: center;
+}
+
+.pull-quote blockquote {
+  font-size: clamp(24px, 3.5vw, 32px);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.35;
+  color: var(--text-1);
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.pull-quote blockquote .highlight {
+  color: var(--red);
+}
+
+.pull-quote-navy blockquote {
+  color: var(--navy);
+}
+
+/* ─── Threat Cards ─── */
+.threat-grid {
+  display: grid;
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.threat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.threat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--red);
+}
+
+.threat-number {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--red);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.threat-card h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.threat-card p {
+  font-size: 16px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+
+/* ─── Timeline ─── */
+.timeline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin: 48px 0 24px;
+  position: relative;
+}
+
+.timeline-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.timeline-year {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+  margin-bottom: 12px;
+}
+
+.timeline-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--navy);
+  border: 3px solid var(--bg);
+  box-shadow: 0 0 0 2px var(--navy);
+  margin-bottom: 12px;
+}
+
+.timeline-dot.red {
+  background: var(--red);
+  box-shadow: 0 0 0 2px var(--red);
+}
+
+.timeline-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-1);
+  text-align: center;
+  max-width: 110px;
+}
+
+.timeline-label.red { color: var(--red); }
+
+.timeline-line {
+  height: 2px;
+  width: 100px;
+  background: linear-gradient(to right, var(--navy), var(--red));
+  margin-bottom: 20px;
+  flex-shrink: 0;
+}
+
+/* ─── Two Paths ─── */
+.paths-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+@media (max-width: 700px) {
+  .paths-grid { grid-template-columns: 1fr; }
+}
+
+.path-card {
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  position: relative;
+}
+
+.path-card.defensive {
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.path-card.offensive {
+  background: var(--blue-light);
+  border: 2px solid var(--blue);
+  box-shadow: var(--shadow-lg);
+}
+
+.path-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 100px;
+  margin-bottom: 16px;
+}
+
+.path-card.defensive .path-badge {
+  background: #F3F4F6;
+  color: var(--text-2);
+}
+
+.path-card.offensive .path-badge {
+  background: var(--blue);
+  color: white;
+}
+
+.path-card h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.path-card p {
+  font-size: 16px;
+  color: var(--text-2);
+  line-height: 1.65;
+}
+
+.path-card.offensive p {
+  color: #374151;
+}
+
+.path-verdict {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.path-card.defensive .path-verdict { color: var(--text-3); }
+.path-card.offensive .path-verdict { color: var(--blue); }
+
+/* ─── Competitive landscape ─── */
+.landscape-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 32px;
+  font-size: 15px;
+}
+
+.landscape-table th {
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 12px 16px;
+  border-bottom: 2px solid var(--border);
+}
+
+.landscape-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+}
+
+.landscape-table td:first-child {
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.landscape-table .status-committed {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.landscape-table .status-exposed {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* ─── The Ask (CTA) ─── */
+.the-ask {
+  background: var(--navy);
+  border-radius: var(--radius-lg);
+  padding: 56px 48px;
+  color: white;
+  text-align: center;
+  margin-top: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+.the-ask::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(29,78,216,.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.the-ask-content {
+  position: relative;
+}
+
+.the-ask h2 {
+  color: white;
+  font-size: 28px;
+  margin-bottom: 20px;
+}
+
+.the-ask p {
+  color: rgba(255,255,255,.7);
+  font-size: 18px;
+  max-width: 560px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+.the-ask .deadline {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 12px 32px;
+  background: var(--blue);
+  color: white;
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 100px;
+  letter-spacing: -.01em;
+}
+
+/* ─── Steps list ─── */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  margin-top: 32px;
+}
+
+.steps li {
+  counter-increment: step;
+  padding: 20px 0;
+  padding-left: 52px;
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+
+.steps li:last-child { border-bottom: none; }
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 20px;
+  width: 32px;
+  height: 32px;
+  background: var(--blue-light);
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.steps li strong {
+  color: var(--text-1);
+}
+
+.steps li p {
+  font-size: 16px;
+  color: var(--text-2);
+  margin-top: 4px;
+}
+
+/* ─── Closing ─── */
+.closing-line {
+  text-align: center;
+  padding: 64px 0;
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--text-1);
+  line-height: 1.3;
+}
+
+.closing-line .red { color: var(--red); }
+
+/* ─── Footer ─── */
+.footer {
+  text-align: center;
+  padding: 48px 0 64px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 14px;
+}
+
+.footer strong {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 600px) {
+  .hero { padding: 80px 20px 64px; }
+  .section { padding: 56px 0; }
+  h2 { font-size: 26px; }
+  .threat-card { padding: 24px; }
+  .the-ask { padding: 40px 24px; }
+  .timeline { flex-direction: column; gap: 8px; }
+  .timeline-line { width: 2px; height: 40px; margin-bottom: 0; }
+}
+
+/* ─── Scroll reveal ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .6s ease, transform .6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<header class="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow animate">Strategic Positioning Memo</div>
+    <h1 class="animate animate-delay-1">Don't Be the<br><span class="red">Siebel</span> of 2026</h1>
+    <p class="hero-sub animate animate-delay-2">Neutrality is not a safe default. It's a bet&mdash;and every comparable platform has already picked a side.</p>
+    <div class="hero-meta animate animate-delay-3">Rob Spence &nbsp;·&nbsp; March 2026</div>
+  </div>
+</header>
+
+<div class="content">
+
+  <!-- ═══ THE MOMENT ═══ -->
+  <section class="section reveal">
+    <div class="section-label">The Moment</div>
+    <h2>The architecture is changing.<br>The question is whether we're at the table.</h2>
+    <p>In 2000, Siebel Systems was the dominant enterprise CRM. Deeply integrated with every major platform&mdash;SAP, Oracle, Microsoft. Customers and analysts called it a strength. They were everywhere, committed to no one.</p>
+    <p>Then Salesforce looked at that neutrality and decided to own a single wave completely.</p>
+    <p>By 2005, Oracle had acquired Siebel for $5.8 billion. A decent exit&mdash;but a fraction of what the market position had implied five years earlier. <strong>The cause of death wasn't bad technology. It was no point of view when the architecture changed.</strong></p>
+  </section>
+
+  <!-- ═══ PULL QUOTE ═══ -->
+  <div class="pull-quote section reveal">
+    <blockquote>OutSystems is <span class="highlight">Siebel in 2000.</span></blockquote>
+  </div>
+
+  <!-- ═══ SIEBEL TIMELINE ═══ -->
+  <section class="section reveal">
+    <div class="section-label">The Precedent</div>
+    <h2>The Siebel Arc</h2>
+    <div class="timeline">
+      <div class="timeline-node">
+        <div class="timeline-year">2000</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-label">Dominant CRM.<br>Integrated with everyone.</div>
+      </div>
+      <div class="timeline-line"></div>
+      <div class="timeline-node">
+        <div class="timeline-year">2003</div>
+        <div class="timeline-dot"></div>
+        <div class="timeline-label">Salesforce picks cloud.<br>Siebel stays neutral.</div>
+      </div>
+      <div class="timeline-line"></div>
+      <div class="timeline-node">
+        <div class="timeline-year">2005</div>
+        <div class="timeline-dot red"></div>
+        <div class="timeline-label red">Acquired by Oracle.<br>$5.8B. Game over.</div>
+      </div>
+    </div>
+    <p style="text-align:center; color:var(--text-3); font-size:15px; margin-top:12px;">The parallel is exact. Neutral positioning becomes a liability when the architecture shifts.</p>
+  </section>
+
+  <!-- ═══ THREE THREATS ═══ -->
+  <section class="section reveal">
+    <div class="section-label red">Threat Landscape</div>
+    <h2>Three converging threats</h2>
+    <p>They come from different directions and operate on different timelines, but they share a common mechanism: <strong>they all route around the OutSystems platform layer.</strong></p>
+
+    <div class="threat-grid">
+      <div class="threat-card reveal">
+        <div class="threat-number">Threat 1</div>
+        <h3>Forward-Deployed Engineers</h3>
+        <p>Anthropic, Google, and Microsoft each have FDE teams embedded in enterprise accounts right now, writing the AI reference architectures that become the standard. OutSystems is not in those conversations. Every month of absence is a month where the blueprint gets written without us&mdash;and gets harder to displace.</p>
+      </div>
+
+      <div class="threat-card reveal">
+        <div class="threat-number">Threat 2</div>
+        <h3>Developer-Layer Replacement</h3>
+        <p>AI coding assistants&mdash;Claude Code, GitHub Copilot&mdash;are collapsing the time advantage OutSystems offered. A motivated developer can produce working application code fast enough to challenge the low-code value proposition on speed alone. They can't replicate our governance layer. But the person writing the greenfield app isn't the person responsible for audit trails.</p>
+      </div>
+
+      <div class="threat-card reveal">
+        <div class="threat-number">Threat 3</div>
+        <h3>Agent-First Platforms</h3>
+        <p>Antigravity (Google) is an agent-first development platform: autonomous planning, execution, validation with minimal human intervention. It's not building toward OutSystems' model&mdash;it's building around it. Apps scaffolded by Antigravity don't pass through our compiler, don't inherit our governance model, and don't generate the lifecycle telemetry our platform produces.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ COMPETITIVE LANDSCAPE ═══ -->
+  <section class="section reveal">
+    <div class="section-label">Competitive Context</div>
+    <h2>Everyone else has already picked a side</h2>
+    <table class="landscape-table">
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>AI Partner</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Microsoft Power Platform</td>
+          <td>OpenAI (Copilot)</td>
+          <td class="status-committed">Committed</td>
+        </tr>
+        <tr>
+          <td>ServiceNow</td>
+          <td>Anthropic / Google</td>
+          <td class="status-committed">In active talks</td>
+        </tr>
+        <tr>
+          <td>Salesforce</td>
+          <td>Multiple (Einstein)</td>
+          <td class="status-committed">Committed</td>
+        </tr>
+        <tr>
+          <td>Mendix (Siemens)</td>
+          <td>OpenAI / Azure</td>
+          <td class="status-committed">Committed</td>
+        </tr>
+        <tr>
+          <td>SAP</td>
+          <td>Anthropic / Google</td>
+          <td class="status-committed">In active talks</td>
+        </tr>
+        <tr>
+          <td><strong>OutSystems</strong></td>
+          <td>Everyone / No one</td>
+          <td class="status-exposed">Exposed</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ═══ PULL QUOTE 2 ─── -->
+  <div class="pull-quote pull-quote-navy section reveal">
+    <blockquote><span class="highlight">Neutrality is not a safe default. It's a bet.</span><br>And every comparable platform has already made a choice.</blockquote>
+  </div>
+
+  <!-- ═══ THE GOVERNANCE MOAT ═══ -->
+  <section class="section reveal">
+    <div class="section-label">The Core Problem</div>
+    <h2>The governance moat is real&mdash;but ecosystem-locked</h2>
+    <p>No one disputes the value of the platform for enterprise application delivery&mdash;the compliance controls, the audit trail, the oversight layer. But that moat only protects apps built <em>inside</em> OutSystems.</p>
+    <p>When Claude Code, GitHub Copilot, or any agentic system generates an application directly, the governance layer is bypassed entirely. The code lands in your enterprise without ever touching OutSystems. <strong>You don't govern what you don't capture.</strong></p>
+  </section>
+
+  <!-- ═══ TWO PATHS ═══ -->
+  <section class="section reveal">
+    <div class="section-label blue">Strategic Options</div>
+    <h2>Two paths. They are not symmetric.</h2>
+
+    <div class="paths-grid">
+      <div class="path-card defensive reveal">
+        <div class="path-badge">Option A &mdash; Defensive</div>
+        <h3>Build the Ingestion Pipeline</h3>
+        <p>Treat external AI-generated code as an input we normalize. Build tooling that allows Claude Code or Copilot output to be imported into OutSystems, subject to governance checks and lifecycle management.</p>
+        <div class="path-verdict">Useful. Reactive. A shrinking share of a growing category.</div>
+      </div>
+
+      <div class="path-card offensive reveal">
+        <div class="path-badge">Option B &mdash; Offensive</div>
+        <h3>Partner Natively</h3>
+        <p>Negotiate a native integration where agent output from Claude Code or Antigravity is OutSystems-compatible from the moment it's generated. Governance becomes the output format, not an import step.</p>
+        <div class="path-verdict">Standard-setting. Expansive. TAM becomes all enterprise AI apps.</div>
+      </div>
+    </div>
+
+    <p style="margin-top:32px;">Option A keeps us in the <strong>platform business</strong>. Option B puts us in the <strong>standard-setting business</strong>.</p>
+    <p>If OutSystems governance format becomes the output format of Claude Code in enterprise deployments, every app generated by Claude Code in an enterprise account is an OutSystems app&mdash;regardless of what IDE the developer used. Our TAM expands from "apps built in OutSystems" to <strong>"enterprise AI-generated apps that need governance."</strong></p>
+  </section>
+
+  <!-- ═══ WHY NOW ═══ -->
+  <section class="section reveal">
+    <div class="section-label red">Timing</div>
+    <h2>Why it has to be now</h2>
+    <p>The window argument is not rhetorical. Anthropic is early in its enterprise partner ecosystem. The slot for an application platform partner in the enterprise AI governance category is <strong>open</strong>.</p>
+    <p>If ServiceNow closes that slot, or SAP, or Salesforce, the dynamics shift permanently&mdash;not because OutSystems can't build a competing integration, but because the default behavior of the most-deployed AI development tool will have been defined without you. <strong>Defaults are hard to dislodge after the fact.</strong></p>
+    <p>Standards don't stay open. They compound. The companies that survive discontinuities like this one are the companies that get to the table before the standards are written.</p>
+  </section>
+
+  <!-- ═══ THE ASK ═══ -->
+  <section class="section reveal">
+    <div class="section-label blue">Recommendation</div>
+    <h2>Specific next steps</h2>
+
+    <ol class="steps">
+      <li>
+        <strong>Green-light a BD conversation with Anthropic.</strong>
+        <p>Focused on whether OutSystems governance schema can be built into enterprise Claude Code deployments. Target: initial conversation in 30 days.</p>
+      </li>
+      <li>
+        <strong>Run a parallel conversation with Google on Antigravity.</strong>
+        <p>Understanding the integration surface for Antigravity → OutSystems governance is worth scoping now.</p>
+      </li>
+      <li>
+        <strong>Commission internal threat modeling.</strong>
+        <p>How many active OutSystems enterprise accounts have concurrent FDE engagements from Anthropic, Google, or Microsoft? What architectures are being proposed?</p>
+      </li>
+      <li>
+        <strong>Assign C-level ownership.</strong>
+        <p>This is a business development initiative, not a product roadmap item. Someone at VP or above level should own the Anthropic/Google relationship.</p>
+      </li>
+    </ol>
+
+    <div class="the-ask reveal">
+      <div class="the-ask-content">
+        <h2>The Ask</h2>
+        <p>Green-light a business development conversation with Anthropic in the next 30 days. Not a product commitment. Not a roadmap item. A conversation to test whether the partnership thesis holds on both sides.</p>
+        <div class="deadline">30 Days &mdash; One Conversation</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CLOSING ═══ -->
+  <div class="closing-line reveal">
+    Don't be AI Switzerland.<br>
+    <span class="red">Don't be Siebel.</span>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="footer">
+    <strong>Rob Spence</strong> &nbsp;·&nbsp; March 2026<br>
+    <span style="font-size:12px; margin-top:8px; display:inline-block;">Internal strategic memo. Not for external distribution.</span>
+  </footer>
+
+</div>
+
+<script>
+// Scroll-reveal observer
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

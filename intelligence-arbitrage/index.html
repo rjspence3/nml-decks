@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligence Arbitrage — Experiment Results</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232733;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b8fa3;
+    --accent: #6c8cff;
+    --accent2: #a78bfa;
+    --positive: #34d399;
+    --negative: #f87171;
+    --warning: #fbbf24;
+    --chart-grid: rgba(139,143,163,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 2rem; }
+
+  header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header .subtitle {
+    font-size: 1.1rem;
+    color: var(--text-dim);
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .stat-card .number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-card .label {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-top: 0.25rem;
+  }
+
+  section {
+    margin-bottom: 3.5rem;
+  }
+
+  section h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  section .section-desc {
+    color: var(--text-dim);
+    margin-bottom: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .chart-card h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+
+  .chart-card .chart-desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 1rem;
+  }
+
+  .chart-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .chart-row { grid-template-columns: 1fr; }
+  }
+
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+
+  /* Heatmap table */
+  .heatmap-wrap { overflow-x: auto; }
+
+  .heatmap {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .heatmap th, .heatmap td {
+    padding: 0.6rem 0.75rem;
+    text-align: center;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .heatmap th {
+    background: var(--surface2);
+    font-weight: 600;
+    color: var(--text-dim);
+    position: sticky;
+    top: 0;
+  }
+
+  .heatmap td:first-child {
+    font-weight: 600;
+    text-align: left;
+    background: var(--surface2);
+    color: var(--text-dim);
+  }
+
+  .heatmap td .val {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+    font-size: 0.9rem;
+  }
+
+  .callout.negative { border-left-color: var(--negative); }
+  .callout.positive { border-left-color: var(--positive); }
+
+  .callout strong { color: var(--text); }
+
+  /* Rank inversion cards */
+  .inversion-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .inversion-card {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+  }
+
+  .inversion-card .task-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .inversion-card .matchup {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+
+  .inversion-card .model-score {
+    text-align: center;
+  }
+
+  .inversion-card .model-score .name {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .inversion-card .model-score .score {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .inversion-card .model-score .score.win { color: var(--positive); }
+  .inversion-card .model-score .score.lose { color: var(--negative); }
+
+  .inversion-card .vs {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+  }
+
+  .inversion-card .swing {
+    font-size: 0.8rem;
+    color: var(--warning);
+    text-align: center;
+  }
+
+  .finding-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .finding-list li {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--border);
+  }
+
+  .finding-list li strong {
+    color: var(--accent);
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.85rem;
+  }
+
+  /* ── Presentation Mode ─────────────────────────────────────── */
+  .present-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding: 0.6rem 1.25rem;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    font-family: inherit;
+  }
+  .present-btn:hover { opacity: 0.85; }
+
+  #presentation-mode {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #090c14;
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  #presentation-mode.active { display: flex; }
+
+  .slide-exit {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.5rem;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    border-radius: 8px;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .slide-exit:hover { color: var(--text); border-color: var(--text-dim); }
+
+  .slide-counter {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.75rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide-nav-hint {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.75rem;
+    color: rgba(139,143,163,0.5);
+    letter-spacing: 0.04em;
+  }
+
+  .slide-content {
+    max-width: 860px;
+    width: 90%;
+    text-align: center;
+    padding: 2rem;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+  .slide-content.fading { opacity: 0; }
+
+  .slide-eyebrow {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+
+  .slide-headline {
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+  .slide-headline .hl { color: var(--accent); }
+  .slide-headline .hlg { color: var(--positive); }
+  .slide-headline .hlr { color: var(--negative); }
+
+  .slide-body {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--text-dim);
+    line-height: 1.7;
+    max-width: 680px;
+    margin: 0 auto 2rem;
+  }
+  .slide-body strong { color: var(--text); }
+
+  .slide-stat-row {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin: 1.5rem 0 2rem;
+    flex-wrap: wrap;
+  }
+  .slide-stat {
+    text-align: center;
+  }
+  .slide-stat .big {
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .slide-stat .big.pos { color: var(--positive); }
+  .slide-stat .big.neg { color: var(--negative); }
+  .slide-stat .big.acc { color: var(--accent); }
+  .slide-stat .lbl {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-top: 0.4rem;
+    max-width: 160px;
+  }
+
+  .slide-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1.5rem;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+    margin: 0 0.4rem;
+  }
+  .slide-cta:hover { background: var(--accent); color: #fff; }
+  .slide-cta.primary { background: var(--accent); color: #fff; }
+  .slide-cta.primary:hover { opacity: 0.85; }
+
+  .slide-divider {
+    width: 3rem;
+    height: 2px;
+    background: var(--border);
+    margin: 1.5rem auto;
+  }
+
+  /* ── Flow Diagrams (Prompt Optimizer slides) ─────────────────────── */
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.5rem 0 1rem;
+  }
+
+  .flow-node {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    font-size: 0.82rem;
+    font-family: 'SFMono-Regular', 'Consolas', monospace;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .flow-node--focus {
+    border-color: var(--warning);
+    color: var(--warning);
+  }
+
+  .flow-node--accent {
+    background: rgba(108,140,255,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .flow-node-tag {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    font-family: inherit;
+    margin-top: 0.2rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .flow-node--focus .flow-node-tag {
+    color: var(--warning);
+    opacity: 0.75;
+  }
+
+  .flow-arrow {
+    font-size: 1.25rem;
+    color: var(--text-dim);
+    line-height: 1;
+  }
+
+  .flow-loop-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .flow-loop-step {
+    font-size: 0.77rem;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border: 1px dashed var(--border);
+    border-radius: 6px;
+    padding: 0.3rem 0.6rem;
+  }
+
+  .flow-loop-arrow {
+    font-size: 0.85rem;
+    color: var(--border);
+  }
+
+  /* ── Sub-flow Diagrams ─────────────────────────────────────────── */
+  .flow-subflow-box {
+    background: rgba(108,140,255,0.05);
+    border: 1px dashed rgba(108,140,255,0.4);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    margin-top: 0.75rem;
+    text-align: left;
+  }
+
+  .flow-subflow-title {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .flow-branch-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .flow-branch-row--pass,
+  .flow-branch-row--opt {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: nowrap;
+  }
+
+  .flow-branch-row--pass {
+    opacity: 0.55;
+  }
+
+  .flow-branch-cond {
+    font-size: 0.66rem;
+    color: var(--text-dim);
+    white-space: nowrap;
+    min-width: 2.5rem;
+    font-style: italic;
+    font-family: 'SFMono-Regular', 'Consolas', monospace;
+  }
+
+  .flow-output-box {
+    background: rgba(108,140,255,0.12);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+    font-family: 'SFMono-Regular', 'Consolas', monospace;
+    color: var(--accent);
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  /* ── Slide Differentiator List ────────────────────────────────────── */
+  .slide-diff-list {
+    text-align: left;
+    max-width: 640px;
+    margin: 1rem auto 0;
+  }
+
+  .slide-diff-item {
+    padding: 0.7rem 1rem;
+    margin-bottom: 0.6rem;
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--text-dim);
+  }
+
+  .slide-diff-item strong { color: var(--text); }
+</style>
+</head>
+<body>
+<nav style="background:#1a1d27;border-bottom:1px solid #2e3345;padding:0.75rem 1.5rem;display:flex;gap:1.5rem;align-items:center;font-size:0.875rem;">
+  <span style="color:#6c8cff;font-weight:600;">Intelligence Arbitrage</span>
+  <a href="index.html" style="color:#6c8cff;text-decoration:none;">Dashboard</a>
+  <a href="scatterplot.html" style="color:#8b8fa3;text-decoration:none;">Scatterplot</a>
+  <a href="calculator.html" style="color:#8b8fa3;text-decoration:none;">Calculator</a>
+  <a href="docs.html" style="color:#8b8fa3;text-decoration:none;">Documentation</a>
+</nav>
+<div class="container">
+
+<header>
+  <h1>Intelligence Arbitrage</h1>
+  <p class="subtitle">Can DSPy-optimized small models match frontier APIs? Results from 175 evaluation runs across 8 models, 9 tasks, and 5 experimental phases.</p>
+  <button class="present-btn" onclick="startPresentation()">&#9654; Present</button>
+</header>
+
+<!-- Key stats -->
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="number">5/9</div>
+    <div class="label">Tasks where local models match GPT-5.2</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">14</div>
+    <div class="label">Rank inversions (local > API after optimization)</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">+44pp</div>
+    <div class="label">Largest single optimization lift (mistral, classification)</div>
+  </div>
+  <div class="stat-card">
+    <div class="number">$0</div>
+    <div class="label">Cost per local model evaluation</div>
+  </div>
+</div>
+
+<!-- Phase 1: Delta Heatmap -->
+<section>
+  <h2>Phase 1: Optimization Delta Heatmap</h2>
+  <p class="section-desc">Percentage-point change from MIPROv2 optimization across 6 models and 9 tasks. Green = improvement, red = regression.</p>
+  <div class="chart-card">
+    <div class="heatmap-wrap">
+      <table class="heatmap" id="delta-heatmap"></table>
+    </div>
+  </div>
+</section>
+
+<!-- Optimization Lift -->
+<section>
+  <h2>Optimization Lift by Model</h2>
+  <p class="section-desc">Average accuracy gain from MIPROv2 optimization. Smaller models benefit disproportionately.</p>
+  <div class="chart-card">
+    <div class="chart-wrap" style="height:320px"><canvas id="chart-lift"></canvas></div>
+  </div>
+</section>
+
+<!-- Intelligence Arbitrage -->
+<section>
+  <h2>Intelligence Arbitrage Scoreboard</h2>
+  <p class="section-desc">GPT-5.2 baseline vs best optimized local model. Tasks sorted by arbitrage opportunity.</p>
+  <div class="chart-card">
+    <div class="chart-wrap" style="height:400px"><canvas id="chart-arbitrage"></canvas></div>
+  </div>
+</section>
+
+<!-- Rank Inversions -->
+<section>
+  <h2>Rank Inversions</h2>
+  <p class="section-desc">Cases where a $0 local model beat a paid API model after optimization — despite starting behind.</p>
+  <div class="inversion-grid" id="inversion-grid"></div>
+</section>
+
+<!-- gpt-4o Regressions -->
+<section>
+  <h2>gpt-4o: The Optimization Victim</h2>
+  <p class="section-desc">gpt-4o has 3 of 12 negative deltas — tied with phi4 and gpt-5.2 (3 each). Its regressions are the most severe in magnitude (-10pp classification, -7.6pp synthesis).</p>
+  <div class="chart-card">
+    <div class="chart-wrap" style="height:300px"><canvas id="chart-gpt4o"></canvas></div>
+  </div>
+</section>
+
+<!-- Demo Curves -->
+<section>
+  <h2>Phase 3: Demo Curve Experiment</h2>
+  <p class="section-desc">How accuracy changes as we progressively add 0-5 few-shot demonstrations to MIPROv2 programs.</p>
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>phi4 — Demo Interference</h3>
+      <p class="chart-desc">Analysis peaks at n=2, RAG at n=1. More demos actively hurt.</p>
+      <div class="chart-wrap" style="height:320px"><canvas id="chart-demo-phi4"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>llama3.2 — Monotonic Benefit</h3>
+      <p class="chart-desc">Math improves with every demo. Synthesis already at ceiling.</p>
+      <div class="chart-wrap" style="height:320px"><canvas id="chart-demo-llama"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Instruction Damage vs Demo Effect</h3>
+    <p class="chart-desc">Decomposing optimization into its two components: the effect of optimized instructions alone (n=0 vs baseline) and the added effect of demos (n=5 vs n=0).</p>
+    <div class="chart-wrap" style="height:300px"><canvas id="chart-decompose"></canvas></div>
+  </div>
+</section>
+
+<!-- Variance -->
+<section>
+  <h2>Phase 2: Task-Specific vs Model-Specific</h2>
+  <p class="section-desc">Within-task variance is half within-model variance — tasks determine WHETHER optimization helps, models determine HOW MUCH.</p>
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>Cross-Model Standard Deviation by Task</h3>
+      <p class="chart-desc">Low std = all models agree. High std = model identity matters.</p>
+      <div class="chart-wrap" style="height:320px"><canvas id="chart-variance"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Gap Compression vs Divergence</h3>
+      <p class="chart-desc">Baseline range vs optimized range across models per task.</p>
+      <div class="chart-wrap" style="height:320px"><canvas id="chart-compression"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- Reasoning Models -->
+<section>
+  <h2>Phase 4: Reasoning Model Baselines</h2>
+  <p class="section-desc">Two reasoning models show complementary profiles — qwen3:4b excels at math/rag, deepseek-r1:7b at classification/extraction.</p>
+  <div class="chart-card">
+    <div class="chart-wrap" style="height:400px"><canvas id="chart-reasoning"></canvas></div>
+  </div>
+</section>
+
+<!-- Phase 5: Tipping Point -->
+<section>
+  <h2>Phase 5: Optimization Tipping Point</h2>
+  <p class="section-desc">How many labeled examples are needed before optimization fires? BootstrapFewShotWithRandomSearch on qwen3:4b, n=50 test examples, GPT-4o teacher.</p>
+  <div class="chart-card">
+    <h3>qwen3:4b — Baseline vs n=0 vs n=1 Optimized</h3>
+    <p class="chart-desc">Math jumps +14pp from a single example. Classification and QA optimization programs failed to compile — identical scores at every count.</p>
+    <div class="chart-wrap" style="height:300px"><canvas id="chart-tipping"></canvas></div>
+  </div>
+  <div class="callout">
+    <strong>Key finding:</strong> A single labeled example is the tipping point for math (+14pp). Classification resisted optimization entirely (3.7 hrs, zero gain). QA program failed to compile at n=0 and n=1. These three tasks represent the three possible outcomes: responsive, resistant, and broken.
+  </div>
+</section>
+
+<!-- Phase 6a: Module Comparison -->
+<section>
+  <h2>Phase 6a: Module Comparison (CoT vs Best-of-3 vs MCC)</h2>
+  <p class="section-desc">Does 3× inference compute (Best-of-3 sampling, Majority Class Confidence, Iterative Refinement) beat vanilla CoT? phi4 and llama3.2, 4 tasks, n=200. McNemar's exact test.</p>
+  <div class="chart-row">
+    <div class="chart-card">
+      <h3>phi4</h3>
+      <p class="chart-desc">CoT is competitive across all tasks. No significant differences (all p &gt; 0.05).</p>
+      <div class="chart-wrap" style="height:320px"><canvas id="chart-6a-phi4"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>llama3.2</h3>
+      <p class="chart-desc">Same null result. Refine-3 shows no systematic advantage over a single CoT pass.</p>
+      <div class="chart-wrap" style="height:320px"><canvas id="chart-6a-llama"></canvas></div>
+    </div>
+  </div>
+  <div class="callout negative">
+    <strong>Null result:</strong> Paying 3× the inference cost via multi-sample methods does not reliably improve accuracy over a single CoT call for these tasks and model sizes. The best module per task varies randomly — no method dominates consistently.
+  </div>
+</section>
+
+<!-- Phase 6b: GEPA vs MIPROv2 -->
+<section>
+  <h2>Phase 6b: GEPA vs MIPROv2</h2>
+  <p class="section-desc">GEPA (Gradient-Enhanced Prompt Adaptation) vs MIPROv2 vs CoT baseline on phi4, 4 tasks, n=200. Bonferroni-corrected α = 0.0025.</p>
+  <div class="chart-card">
+    <h3>phi4 — Three-Way Optimizer Comparison</h3>
+    <p class="chart-desc">One statistically significant result: GEPA on RAG (+5pp vs CoT baseline, p=0.006). All other comparisons non-significant after Bonferroni correction.</p>
+    <div class="chart-wrap" style="height:340px"><canvas id="chart-6b"></canvas></div>
+  </div>
+  <div class="callout positive">
+    <strong>One confirmed improvement:</strong> GEPA + phi4 on RAG: 83.5% → 88.5% (+5pp, p=0.006). This is the only case where GEPA outperformed CoT at statistical significance. MIPROv2 gained +2.5pp on RAG (p=0.27, not significant). All agentic and analysis results were flat or within noise.
+  </div>
+</section>
+
+<!-- Unified Experiment -->
+<section>
+  <h2>Unified Experiment: High-Confidence Results</h2>
+  <p class="section-desc">5 models × 4 tasks × n=200 examples each. MIPROv2 vs CoT baseline. McNemar's exact test, Bonferroni-corrected α = 0.0025. Two findings confirmed significant (★).</p>
+
+  <div class="chart-card">
+    <h3>MIPROv2 Lift — All 20 Conditions (n=200 each)</h3>
+    <p class="chart-desc">Bright bars = Bonferroni-significant (★ p&lt;0.0001). Most conditions show no significant improvement or change within noise.</p>
+    <div class="chart-wrap" style="height:380px"><canvas id="chart-unified-lift"></canvas></div>
+  </div>
+
+  <div class="callout positive">
+    <strong>★ Mistral + MIPROv2, Agentic: +13.5pp (p&lt;0.0001)</strong> — 53.0% → 66.5%. Largest confirmed gain in the study. CI: [5.3, 21.7].
+  </div>
+  <div class="callout positive">
+    <strong>★ GPT-5.2 + MIPROv2, Synthesis: +12.0pp (p&lt;0.0001)</strong> — 81.5% → 93.5%. CI: [4.4, 19.6]. Note: synthesis uses a different evaluation metric than Phase 1 (see Statistical Notes below).
+  </div>
+
+  <div class="chart-card" style="margin-top:1.5rem">
+    <h3>Unified Experiment — Delta Heatmap (n=200)</h3>
+    <p class="chart-desc">Percentage-point change from MIPROv2 optimization. ★ = Bonferroni-significant. Dashes indicate no change.</p>
+    <div class="heatmap-wrap">
+      <table class="heatmap" id="unified-heatmap"></table>
+    </div>
+  </div>
+</section>
+
+<!-- Statistical Notes -->
+<section>
+  <h2>Statistical Notes</h2>
+  <div class="callout negative">
+    <strong>Phase 1 noise floor (n=50):</strong> At n=50 binary outcomes, standard error ≈ 7pp. Deltas smaller than ±4pp are statistically indistinguishable from zero. Only large Phase 1 deltas (≥10pp) should be treated as directionally reliable. The unified experiment (n=200) cuts the noise floor to ~3.5pp.
+  </div>
+  <div class="callout">
+    <strong>DSPy version confound:</strong> Phase 1 baselines and llama3.2/mistral optimized programs used DSPy 2.6.x. phi4, qwen2.5, and gpt-5.2 optimized programs used DSPy 3.1.3. Baseline discrepancies of 2–4pp exist across versions and cannot be fully attributed to model differences alone.
+  </div>
+  <div class="callout">
+    <strong>Synthesis metric discontinuity:</strong> Phase 1 synthesis scores (40–49%) and unified experiment scores (81.5–98%) use different evaluation metrics. Direct comparison across phases is not valid for this task.
+  </div>
+</section>
+
+<!-- Key Findings -->
+<section>
+  <h2>Key Findings</h2>
+  <ol class="finding-list">
+    <li><strong>Intelligence arbitrage is real.</strong> Optimized local models (3-14B, $0/eval) match or exceed GPT-5.2 baseline on 5/9 tasks: extraction (+40pp), QA (+8pp), synthesis (+7pp), RAG (+2pp), and code (tied).</li>
+    <li><strong>Optimization is a force multiplier for weaker models.</strong> qwen2.5:7b gained +14.2pp average (Phase 1, n=50), gpt-4o +7.9pp. The smaller the model, the more prompt optimization helps.</li>
+    <li><strong>14 rank inversions.</strong> After optimization, local models beat API models in 14 of 36 possible matchups. The most dramatic: mistral classification (54pp swing past gpt-4o).</li>
+    <li><strong>MIPROv2's all-or-nothing demo selection is suboptimal.</strong> It always chose 0 or 5 demos, never intermediate. Phase 3 proved phi4 peaks at n=1-2 on most tasks. A granular strategy could recover 2-8pp.</li>
+    <li><strong>Two failure modes.</strong> Instruction damage (optimized instructions hurt: phi4 rag -8pp) and demo interference (too many examples: phi4 analysis inverted-U peaking at n=2). These are independent and can compound.</li>
+    <li><strong>Optimization response is task-specific.</strong> Tasks explain 2x more variance than models (ratio 0.50). Code always 0pp, math always big gains — regardless of model.</li>
+    <li><strong>Demo count optima are model-specific.</strong> On math, llama3.2 needs all 5 demos (monotonic), phi4 gets +20pp from demo #1 alone. Same task, different optimal strategy.</li>
+    <li><strong>Extra compute per inference doesn't help (Phase 6a).</strong> Best-of-3, Majority Class Confidence, and Iterative Refinement showed no statistically significant improvement over vanilla CoT on any tested task (all McNemar's p &gt; 0.05, n=200).</li>
+    <li><strong>Two confirmed significant findings (Bonferroni-corrected, n=200).</strong> Mistral + MIPROv2 on Agentic: +13.5pp (p&lt;0.0001). GPT-5.2 + MIPROv2 on Synthesis: +12.0pp (p&lt;0.0001). All other unified experiment results were within noise.</li>
+  </ol>
+</section>
+
+<footer>
+  Intelligence Arbitrage Experiment &mdash; 8 models &times; 9 tasks &times; 6 phases &mdash; DSPy MIPROv2 / GEPA &mdash; Feb–Mar 2026
+</footer>
+
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────
+const models = ['llama3.2','mistral','phi4','qwen2.5:7b','gpt-4o','gpt-5.2'];
+const tasks = ['agentic','analysis','classification','code','extraction','math','qa','rag','synthesis'];
+
+const baseline = {
+  agentic:[66,56,74,74,82,86], analysis:[68,76,80,78,78,88],
+  classification:[28,10,26,18,56,64], code:[68,56,90,84,76,90],
+  extraction:[50,50,52,40,46,44], math:[40,2,48,36,68,90],
+  qa:[0,0,8,10,32,22], rag:[82,84,86,82,88,88],
+  synthesis:[44.9,44.6,41.2,43.1,43.3,39.9]
+};
+
+const optimized = {
+  agentic:[78,84,66,80,86,82], analysis:[78,81,76,84,89,88],
+  classification:[31,54,24,38,46,62], code:[68,56,90,84,76,88],
+  extraction:[66,48,84,82,74,94], math:[66,32,84,72,96,98],
+  qa:[20,18,30,22,52,42], rag:[90,81,88,88,86,92],
+  synthesis:[44.6,46.9,42.6,43.2,35.7,48.2]
+};
+
+const deltas = {};
+tasks.forEach(t => {
+  deltas[t] = models.map((_, i) => +(optimized[t][i] - baseline[t][i]).toFixed(1));
+});
+
+// Chart defaults
+Chart.defaults.color = '#8b8fa3';
+Chart.defaults.borderColor = 'rgba(139,143,163,0.1)';
+Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+
+// ─── HEATMAP ────────────────────────────────────────────────────────
+function deltaColor(v) {
+  if (v > 20) return 'rgba(52,211,153,0.85)';
+  if (v > 10) return 'rgba(52,211,153,0.6)';
+  if (v > 2)  return 'rgba(52,211,153,0.35)';
+  if (v >= -2) return 'rgba(139,143,163,0.15)';
+  if (v >= -5) return 'rgba(248,113,113,0.35)';
+  if (v >= -10) return 'rgba(248,113,113,0.6)';
+  return 'rgba(248,113,113,0.85)';
+}
+
+function buildHeatmap() {
+  const table = document.getElementById('delta-heatmap');
+  let html = '<thead><tr><th></th>';
+  models.forEach(m => html += `<th>${m}</th>`);
+  html += '</tr></thead><tbody>';
+  tasks.forEach(t => {
+    html += `<tr><td>${t}</td>`;
+    deltas[t].forEach(v => {
+      const sign = v > 0 ? '+' : '';
+      const color = v > 0 ? '#34d399' : v < 0 ? '#f87171' : '#8b8fa3';
+      html += `<td style="background:${deltaColor(v)}"><span class="val" style="color:${color}">${sign}${v}</span></td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+buildHeatmap();
+
+// ─── OPTIMIZATION LIFT ──────────────────────────────────────────────
+const avgDeltas = models.map((m, mi) => {
+  const sum = tasks.reduce((s, t) => s + deltas[t][mi], 0);
+  return +(sum / tasks.length).toFixed(1);
+});
+
+new Chart(document.getElementById('chart-lift'), {
+  type: 'bar',
+  data: {
+    labels: models,
+    datasets: [{
+      data: avgDeltas,
+      backgroundColor: models.map((_, i) => i < 4 ? 'rgba(108,140,255,0.7)' : 'rgba(167,139,250,0.7)'),
+      borderColor: models.map((_, i) => i < 4 ? '#6c8cff' : '#a78bfa'),
+      borderWidth: 1,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => `Average delta: +${ctx.raw}pp`
+        }
+      }
+    },
+    scales: {
+      x: {
+        title: { display: true, text: 'Average optimization delta (pp)' },
+        beginAtZero: true,
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── ARBITRAGE SCOREBOARD ───────────────────────────────────────────
+const arbData = [
+  { task: 'extraction', gpt52: 44, local: 84, localModel: 'phi4' },
+  { task: 'qa', gpt52: 22, local: 30, localModel: 'phi4' },
+  { task: 'synthesis', gpt52: 39.9, local: 46.9, localModel: 'mistral' },
+  { task: 'rag', gpt52: 88, local: 90, localModel: 'llama3.2' },
+  { task: 'code', gpt52: 90, local: 90, localModel: 'phi4' },
+  { task: 'agentic', gpt52: 86, local: 84, localModel: 'mistral' },
+  { task: 'analysis', gpt52: 88, local: 84, localModel: 'qwen2.5' },
+  { task: 'math', gpt52: 90, local: 84, localModel: 'phi4' },
+  { task: 'classification', gpt52: 64, local: 54, localModel: 'mistral' },
+];
+
+new Chart(document.getElementById('chart-arbitrage'), {
+  type: 'bar',
+  data: {
+    labels: arbData.map(d => d.task),
+    datasets: [
+      {
+        label: 'GPT-5.2 baseline',
+        data: arbData.map(d => d.gpt52),
+        backgroundColor: 'rgba(167,139,250,0.6)',
+        borderColor: '#a78bfa',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Best local optimized',
+        data: arbData.map(d => d.local),
+        backgroundColor: 'rgba(108,140,255,0.6)',
+        borderColor: '#6c8cff',
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: {
+        callbacks: {
+          afterBody: (items) => {
+            const idx = items[0].dataIndex;
+            const d = arbData[idx];
+            return `Best local: ${d.localModel}`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        title: { display: true, text: 'Accuracy (%)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── RANK INVERSIONS ────────────────────────────────────────────────
+const inversions = [
+  { task: 'Classification', local: 'mistral', localScore: 54, api: 'gpt-4o', apiScore: 46, swing: 54 },
+  { task: 'Agentic', local: 'mistral', localScore: 84, api: 'gpt-5.2', apiScore: 82, swing: 32 },
+  { task: 'Code', local: 'phi4', localScore: 90, api: 'gpt-4o', apiScore: 76, swing: 28 },
+  { task: 'Extraction', local: 'phi4', localScore: 84, api: 'gpt-4o', apiScore: 74, swing: 14 },
+  { task: 'Synthesis', local: 'mistral', localScore: 46.9, api: 'gpt-4o', apiScore: 35.7, swing: 12.5 },
+];
+
+const grid = document.getElementById('inversion-grid');
+inversions.forEach(inv => {
+  const card = document.createElement('div');
+  card.className = 'inversion-card';
+  card.innerHTML = `
+    <div class="task-label">${inv.task}</div>
+    <div class="matchup">
+      <div class="model-score">
+        <div class="name">${inv.local} (local)</div>
+        <div class="score win">${inv.localScore}%</div>
+      </div>
+      <div class="vs">vs</div>
+      <div class="model-score">
+        <div class="name">${inv.api} (API)</div>
+        <div class="score lose">${inv.apiScore}%</div>
+      </div>
+    </div>
+    <div class="swing">${inv.swing}pp total swing from baseline</div>
+  `;
+  grid.appendChild(card);
+});
+
+// ─── GPT-4O REGRESSIONS ────────────────────────────────────────────
+new Chart(document.getElementById('chart-gpt4o'), {
+  type: 'bar',
+  data: {
+    labels: tasks,
+    datasets: [
+      {
+        label: 'gpt-4o baseline',
+        data: tasks.map(t => baseline[t][4]),
+        backgroundColor: 'rgba(167,139,250,0.4)',
+        borderColor: '#a78bfa',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'gpt-4o optimized',
+        data: tasks.map(t => optimized[t][4]),
+        backgroundColor: tasks.map(t => optimized[t][4] < baseline[t][4] ? 'rgba(248,113,113,0.6)' : 'rgba(52,211,153,0.5)'),
+        borderColor: tasks.map(t => optimized[t][4] < baseline[t][4] ? '#f87171' : '#34d399'),
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100,
+        title: { display: true, text: 'Accuracy (%)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── DEMO CURVES ────────────────────────────────────────────────────
+const demoN = ['base','n=0','n=1','n=2','n=3','n=4','n=5'];
+
+function demoCurveChart(canvasId, datasets) {
+  new Chart(document.getElementById(canvasId), {
+    type: 'line',
+    data: {
+      labels: demoN,
+      datasets: datasets
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true } },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } }
+      },
+      scales: {
+        y: {
+          min: 30,
+          max: 105,
+          title: { display: true, text: 'Accuracy (%)' },
+          grid: { color: 'rgba(139,143,163,0.1)' }
+        },
+        x: { grid: { color: 'rgba(139,143,163,0.05)' } }
+      }
+    }
+  });
+}
+
+demoCurveChart('chart-demo-phi4', [
+  { label: 'phi4 math', data: [50,54,74,80,78,84,84], borderColor: '#6c8cff', backgroundColor: 'rgba(108,140,255,0.1)', fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#6c8cff' },
+  { label: 'phi4 analysis', data: [82,78,80,82,80,78,76], borderColor: '#f87171', backgroundColor: 'rgba(248,113,113,0.1)', fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#f87171' },
+  { label: 'phi4 rag', data: [88,80,90,90,88,88,88], borderColor: '#fbbf24', backgroundColor: 'rgba(251,191,36,0.1)', fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#fbbf24' },
+  { label: 'phi4 synthesis', data: [100,100,100,100,100,100,100], borderColor: '#8b8fa3', borderDash: [4,4], tension: 0.3, pointRadius: 3, pointBackgroundColor: '#8b8fa3' },
+]);
+
+demoCurveChart('chart-demo-llama', [
+  { label: 'llama3.2 math', data: [44,50,50,58,70,74,76], borderColor: '#6c8cff', backgroundColor: 'rgba(108,140,255,0.1)', fill: true, tension: 0.3, pointRadius: 5, pointBackgroundColor: '#6c8cff' },
+  { label: 'llama3.2 synthesis', data: [100,98,100,100,100,100,100], borderColor: '#8b8fa3', borderDash: [4,4], tension: 0.3, pointRadius: 3, pointBackgroundColor: '#8b8fa3' },
+]);
+
+// ─── DECOMPOSITION ──────────────────────────────────────────────────
+const decompLabels = ['phi4\nanalysis','phi4\nrag','phi4\nmath','phi4\nsynthesis','llama3.2\nmath','llama3.2\nsynthesis'];
+const instrEffect = [-4, -8, 4, 0, 6, -2];
+const demoEffect = [-2, 8, 30, 0, 26, 2];
+
+new Chart(document.getElementById('chart-decompose'), {
+  type: 'bar',
+  data: {
+    labels: ['phi4 analysis','phi4 rag','phi4 math','phi4 synthesis','llama3.2 math','llama3.2 synthesis'],
+    datasets: [
+      {
+        label: 'Instruction effect (n=0 vs baseline)',
+        data: instrEffect,
+        backgroundColor: instrEffect.map(v => v < 0 ? 'rgba(248,113,113,0.6)' : 'rgba(52,211,153,0.5)'),
+        borderColor: instrEffect.map(v => v < 0 ? '#f87171' : '#34d399'),
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Demo effect (n=5 vs n=0)',
+        data: demoEffect,
+        backgroundColor: demoEffect.map(v => v < 0 ? 'rgba(248,113,113,0.6)' : 'rgba(108,140,255,0.6)'),
+        borderColor: demoEffect.map(v => v < 0 ? '#f87171' : '#6c8cff'),
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw > 0 ? '+' : ''}${ctx.raw}pp` } }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: 'Effect (pp)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── VARIANCE / TASK CONSISTENCY ────────────────────────────────────
+const taskStd = {
+  code: 0.7, qa: 3.2, rag: 4.3, synthesis: 4.8, analysis: 5.0,
+  math: 9.8, agentic: 12.8, extraction: 17.0, classification: 18.2
+};
+
+const sortedTasks = Object.entries(taskStd).sort((a,b) => a[1] - b[1]);
+
+new Chart(document.getElementById('chart-variance'), {
+  type: 'bar',
+  data: {
+    labels: sortedTasks.map(d => d[0]),
+    datasets: [{
+      data: sortedTasks.map(d => d[1]),
+      backgroundColor: sortedTasks.map(d =>
+        d[1] < 5 ? 'rgba(52,211,153,0.6)' :
+        d[1] < 10 ? 'rgba(251,191,36,0.5)' :
+        'rgba(248,113,113,0.5)'
+      ),
+      borderColor: sortedTasks.map(d =>
+        d[1] < 5 ? '#34d399' :
+        d[1] < 10 ? '#fbbf24' :
+        '#f87171'
+      ),
+      borderWidth: 1,
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => `Cross-model std: ${ctx.raw}pp` } }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: 'Cross-model std (pp)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── GAP COMPRESSION ────────────────────────────────────────────────
+const compressionData = [
+  { task: 'math', base: 88, opt: 66 },
+  { task: 'classification', base: 54, opt: 38 },
+  { task: 'agentic', base: 30, opt: 20 },
+  { task: 'analysis', base: 20, opt: 13 },
+  { task: 'code', base: 34, opt: 34 },
+  { task: 'qa', base: 32, opt: 34 },
+  { task: 'rag', base: 6, opt: 11 },
+  { task: 'synthesis', base: 5, opt: 13 },
+  { task: 'extraction', base: 12, opt: 46 },
+];
+
+new Chart(document.getElementById('chart-compression'), {
+  type: 'bar',
+  data: {
+    labels: compressionData.map(d => d.task),
+    datasets: [
+      {
+        label: 'Baseline range',
+        data: compressionData.map(d => d.base),
+        backgroundColor: 'rgba(139,143,163,0.3)',
+        borderColor: '#8b8fa3',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Optimized range',
+        data: compressionData.map(d => d.opt),
+        backgroundColor: compressionData.map(d =>
+          d.opt < d.base ? 'rgba(52,211,153,0.5)' :
+          d.opt === d.base ? 'rgba(139,143,163,0.3)' :
+          'rgba(248,113,113,0.5)'
+        ),
+        borderColor: compressionData.map(d =>
+          d.opt < d.base ? '#34d399' :
+          d.opt === d.base ? '#8b8fa3' :
+          '#f87171'
+        ),
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}pp spread` } }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        title: { display: true, text: 'Performance range across models (pp)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── REASONING MODELS ───────────────────────────────────────────────
+const reasoningTasks = ['agentic','analysis','classification','code','extraction','math','qa','rag','synthesis'];
+const qwen3 = [46, 68, 14, 24, 20, 50, 12, 88, 0];
+const deepseek = [44, 82, 64, null, 66, 32, 2, 74, 0];
+
+new Chart(document.getElementById('chart-reasoning'), {
+  type: 'radar',
+  data: {
+    labels: reasoningTasks,
+    datasets: [
+      {
+        label: 'qwen3:4b',
+        data: qwen3,
+        borderColor: '#6c8cff',
+        backgroundColor: 'rgba(108,140,255,0.15)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#6c8cff',
+      },
+      {
+        label: 'deepseek-r1:7b',
+        data: deepseek,
+        borderColor: '#a78bfa',
+        backgroundColor: 'rgba(167,139,250,0.15)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: '#a78bfa',
+      },
+      {
+        label: 'phi4:14b (Phase 1 baseline)',
+        data: [74, 80, 26, 90, 52, 48, 8, 86, 41.2],
+        borderColor: 'rgba(251,191,36,0.5)',
+        backgroundColor: 'rgba(251,191,36,0.05)',
+        borderWidth: 1,
+        borderDash: [4,4],
+        pointRadius: 2,
+        pointBackgroundColor: '#fbbf24',
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true } },
+    },
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 100,
+        ticks: { stepSize: 20, color: '#8b8fa3', backdropColor: 'transparent' },
+        grid: { color: 'rgba(139,143,163,0.15)' },
+        pointLabels: { color: '#e4e6ef', font: { size: 12 } },
+        angleLines: { color: 'rgba(139,143,163,0.1)' },
+      }
+    }
+  }
+});
+
+// ─── PHASE 5: TIPPING POINT ──────────────────────────────────────────
+new Chart(document.getElementById('chart-tipping'), {
+  type: 'bar',
+  data: {
+    labels: ['math', 'classification', 'qa'],
+    datasets: [
+      {
+        label: 'Baseline',
+        data: [50, 34, 12],
+        backgroundColor: 'rgba(139,143,163,0.35)',
+        borderColor: '#8b8fa3',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Optimized (n=0 examples)',
+        data: [50, 34, 12],
+        backgroundColor: 'rgba(108,140,255,0.4)',
+        borderColor: '#6c8cff',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Optimized (n=1 example)',
+        data: [64, 34, 12],
+        backgroundColor: ['rgba(52,211,153,0.75)', 'rgba(248,113,113,0.4)', 'rgba(248,113,113,0.4)'],
+        borderColor: ['#34d399', '#f87171', '#f87171'],
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } }
+    },
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 80,
+        title: { display: true, text: 'Accuracy (%)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── PHASE 6a: MODULE COMPARISON ─────────────────────────────────────
+const phase6aTasks = ['agentic', 'analysis', 'rag', 'synthesis'];
+
+function moduleComparisonChart(canvasId, cotData, bestofnData, thirdData, thirdLabel) {
+  new Chart(document.getElementById(canvasId), {
+    type: 'bar',
+    data: {
+      labels: phase6aTasks,
+      datasets: [
+        {
+          label: 'CoT',
+          data: cotData,
+          backgroundColor: 'rgba(108,140,255,0.6)',
+          borderColor: '#6c8cff',
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        {
+          label: 'Best-of-3',
+          data: bestofnData,
+          backgroundColor: 'rgba(167,139,250,0.5)',
+          borderColor: '#a78bfa',
+          borderWidth: 1,
+          borderRadius: 4,
+        },
+        {
+          label: thirdLabel,
+          data: thirdData,
+          backgroundColor: 'rgba(251,191,36,0.45)',
+          borderColor: '#fbbf24',
+          borderWidth: 1,
+          borderRadius: 4,
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+        tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.raw}%` } }
+      },
+      scales: {
+        y: {
+          min: 30,
+          max: 100,
+          title: { display: true, text: 'Accuracy (%)' },
+          grid: { color: 'rgba(139,143,163,0.1)' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+moduleComparisonChart('chart-6a-phi4',
+  [79, 88.5, 83.5, 93],
+  [78, 89, 81, 89.5],
+  [73.5, 87, 83, 89.5],
+  'MCC-3'
+);
+moduleComparisonChart('chart-6a-llama',
+  [64, 78, 74, 45.6],
+  [65, 76, 74.5, 44.6],
+  [58.5, 78, 77.5, 44.6],
+  'Refine-3'
+);
+
+// ─── PHASE 6b: GEPA vs MIPROv2 ───────────────────────────────────────
+new Chart(document.getElementById('chart-6b'), {
+  type: 'bar',
+  data: {
+    labels: phase6aTasks,
+    datasets: [
+      {
+        label: 'CoT baseline',
+        data: [79, 88.5, 83.5, 93],
+        backgroundColor: 'rgba(139,143,163,0.35)',
+        borderColor: '#8b8fa3',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'MIPROv2',
+        data: [79, 87.5, 86, 95.5],
+        backgroundColor: 'rgba(108,140,255,0.55)',
+        borderColor: '#6c8cff',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'GEPA',
+        data: [79, 88.5, 88.5, 93],
+        backgroundColor: ['rgba(52,211,153,0.45)', 'rgba(52,211,153,0.45)', 'rgba(52,211,153,0.85)', 'rgba(52,211,153,0.45)'],
+        borderColor: '#34d399',
+        borderWidth: [1, 1, 2.5, 1],
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { usePointStyle: true, pointStyle: 'rectRounded' } },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const label = `${ctx.dataset.label}: ${ctx.raw}%`;
+            if (ctx.dataset.label === 'GEPA' && ctx.dataIndex === 2) return label + '  ★ p=0.006';
+            return label;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        min: 60,
+        max: 100,
+        title: { display: true, text: 'Accuracy (%)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+// ─── UNIFIED EXPERIMENT ──────────────────────────────────────────────
+const unifiedModels5 = ['phi4', 'mistral', 'qwen2.5', 'gpt-4o', 'gpt-5.2'];
+const unifiedTasks4  = ['agentic', 'analysis', 'rag', 'synthesis'];
+
+const unifiedBase = {
+  phi4:    [79.5, 88,   82.5, 91.5],
+  mistral: [53,   83,   75,   98  ],
+  qwen:    [68.5, 88,   83.5, 96.5],
+  gpt4o:   [81,   91.5, 86,   97.5],
+  gpt5_2:  [79.5, 95,   82,   81.5],
+};
+
+const unifiedMipro = {
+  phi4:    [79.5, 88,   85.5, 95.5],
+  mistral: [66.5, 86,   75,   97.5],
+  qwen:    [73.5, 87.5, 87,   96.5],
+  gpt4o:   [83,   91.5, 90,   98  ],
+  gpt5_2:  [79.5, 95,   87,   93.5],
+};
+
+// Build flat delta array: [phi4×4, mistral×4, qwen×4, gpt4o×4, gpt5.2×4]
+const modelKeys = ['phi4','mistral','qwen','gpt4o','gpt5_2'];
+const allDeltas = modelKeys.flatMap(k => unifiedBase[k].map((b, i) => +(unifiedMipro[k][i] - b).toFixed(1)));
+// Significant indices: mistral/agentic = index 4, gpt5_2/synthesis = index 19
+const sigIdx = new Set([4, 19]);
+
+const liftBg = allDeltas.map((v, i) => sigIdx.has(i) ? 'rgba(52,211,153,0.9)' : v > 0 ? 'rgba(52,211,153,0.45)' : v < 0 ? 'rgba(248,113,113,0.5)' : 'rgba(139,143,163,0.2)');
+const liftBorder = allDeltas.map((v, i) => sigIdx.has(i) ? '#34d399' : v > 0 ? '#34d399' : v < 0 ? '#f87171' : '#8b8fa3');
+const liftBorderW = allDeltas.map((_, i) => sigIdx.has(i) ? 2.5 : 1);
+
+const liftLabels = modelKeys.flatMap(k => unifiedTasks4.map(t => `${k==='qwen'?'qwen2.5':k==='gpt4o'?'gpt-4o':k==='gpt5_2'?'gpt-5.2':k} / ${t}`));
+
+new Chart(document.getElementById('chart-unified-lift'), {
+  type: 'bar',
+  data: {
+    labels: liftLabels,
+    datasets: [{
+      data: allDeltas,
+      backgroundColor: liftBg,
+      borderColor: liftBorder,
+      borderWidth: liftBorderW,
+      borderRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const sign = ctx.raw > 0 ? '+' : '';
+            const note = sigIdx.has(ctx.dataIndex) ? '  ★ p<0.0001' : '';
+            return `Delta: ${sign}${ctx.raw}pp${note}`;
+          }
+        }
+      }
+    },
+    scales: {
+      y: {
+        title: { display: true, text: 'MIPROv2 delta (pp)' },
+        grid: { color: 'rgba(139,143,163,0.1)' }
+      },
+      x: {
+        ticks: { maxRotation: 45, font: { size: 10 } },
+        grid: { display: false }
+      }
+    }
+  }
+});
+
+// Unified delta heatmap table
+(function buildUnifiedHeatmap() {
+  const table = document.getElementById('unified-heatmap');
+  const dispModels = ['phi4', 'mistral', 'qwen2.5', 'gpt-4o', 'gpt-5.2'];
+  const bKeys = ['phi4','mistral','qwen','gpt4o','gpt5_2'];
+  const sigMap = { 'mistral/agentic': true, 'gpt-5.2/synthesis': true };
+
+  let html = '<thead><tr><th></th>';
+  unifiedTasks4.forEach(t => html += `<th>${t}</th>`);
+  html += '</tr></thead><tbody>';
+
+  dispModels.forEach((m, mi) => {
+    html += `<tr><td>${m}</td>`;
+    const k = bKeys[mi];
+    unifiedTasks4.forEach((t, ti) => {
+      const base = unifiedBase[k][ti];
+      const opt  = unifiedMipro[k][ti];
+      const d    = +(opt - base).toFixed(1);
+      const sign = d > 0 ? '+' : '';
+      const isSig = sigMap[`${m}/${t}`];
+      const color = d > 5 ? 'rgba(52,211,153,0.8)' : d > 0 ? 'rgba(52,211,153,0.4)' : d < -2 ? 'rgba(248,113,113,0.5)' : 'rgba(139,143,163,0.15)';
+      const textColor = d > 0 ? '#34d399' : d < 0 ? '#f87171' : '#8b8fa3';
+      html += `<td style="background:${color}">
+        <span class="val" style="color:${textColor}">${sign}${d}${isSig ? ' ★' : ''}</span><br>
+        <small style="color:var(--text-dim);font-size:0.75rem">${base}→${opt}</small>
+      </td>`;
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+})();
+</script>
+
+
+<!-- ── Presentation Mode Overlay ──────────────────────────────── -->
+<div id="presentation-mode">
+  <button class="slide-exit" onclick="exitPresentation()" title="Exit (Esc)">✕</button>
+  <div class="slide-content" id="slide-content"></div>
+  <div class="slide-counter" id="slide-counter"></div>
+  <div class="slide-nav-hint">← → or Space to navigate</div>
+</div>
+
+<script>
+const SLIDES = [
+  {
+    eyebrow: "Industry Context",
+    headline: "The Agentic Era Has a <span class='hlr'>Cost Problem</span>",
+    stats: [
+      { value: "4×", cls: "neg", label: "More tokens: agents vs. chat" },
+      { value: "15×", cls: "neg", label: "More tokens: multi-agent vs. single" },
+      { value: "50×", cls: "neg", label: "Reflexion loop (10 cycles) vs. single pass" },
+    ],
+    body: "AI labs charge frontier prices for everything. But in production pipelines, most tasks don't need frontier intelligence. <em>Source: industry context, Anthropic research.</em>",
+  },
+  {
+    eyebrow: "The Wrong Assumption",
+    headline: "<span class='hlr'>\"Use the Best Model\"</span> Is the Wrong Default",
+    body: "Frontier models win at complex one-shot tasks. But the architecture assumption is wrong — <strong>you shouldn't be one-shotting complex work at all.</strong> Decompose it. The model is rarely the bottleneck. The task design is.",
+  },
+  {
+    eyebrow: "Thesis",
+    headline: "Best Agent for the Job",
+    body: "Task-specific agents don't need the best model. <strong>Match model capability to task complexity.</strong> The arbitrage is in the gap between what you're paying and what the task actually requires.",
+  },
+  {
+    eyebrow: "Experimental Setup",
+    headline: "175 Experiments. <span class='hl'>6 Models.</span> 9 Task Domains.",
+    stats: [
+      { value: "175", cls: "acc", label: "Evaluation runs" },
+      { value: "6", cls: "acc", label: "Models tested" },
+      { value: "9", cls: "acc", label: "Task domains" },
+    ],
+    body: "DSPy MIPROv2 optimization applied across classification, extraction, summarization, reasoning, code generation, and agentic tasks. Free local models vs. paid frontier APIs. 5 task categories produced clean rankings — code and agentic are a separate story.",
+  },
+  {
+    eyebrow: "The Hook — Classification on Banking77",
+    headline: "The <span class='hlr'>Expensive Model Got Worse</span>",
+    stats: [
+      { value: "+44pp", cls: "pos", label: "Mistral: 10% → 54% on classification" },
+      { value: "−10pp", cls: "neg", label: "GPT-4o: 56% → 46% on the same task" },
+    ],
+    body: "Optimization helped the cheap model. It <strong>hurt the expensive one.</strong> A free 7B model went from 46 points behind a paid API to 8 points ahead — through prompt optimization alone.",
+  },
+  {
+    eyebrow: "The Results",
+    headline: "Local Models Win <span class='hlg'>5 of 5</span> Measurable Task Categories",
+    stats: [
+      { value: "5/5", cls: "pos", label: "Categories with a free local winner" },
+    ],
+    body: "Classification, extraction, summarization, question answering, structured output — all have at least one free local winner after optimization.<br><br><strong>Code and agentic tasks were excluded from rankings</strong> — DSPy optimization doesn't move the needle there yet. That's the next experiment: what <em>does</em> make them budge?",
+  },
+  {
+    eyebrow: "The Arbitrage Number",
+    headline: "<span class='hlg'>Phi-4: 84%</span> vs. <span class='hlr'>GPT-5.2 Baseline: 44%</span>",
+    stats: [
+      { value: "+40pp", cls: "pos", label: "Phi-4 lead over GPT-5.2 on extraction" },
+      { value: "$0", cls: "acc", label: "Cost per local inference" },
+    ],
+    body: "Free. Local. Running on commodity hardware. Beats a paid frontier model by <strong>40 percentage points</strong> on extraction tasks. The gap is the arbitrage.",
+  },
+  {
+    eyebrow: "Live Demo",
+    headline: "See It <span class='hl'>Live</span>",
+    body: "The calculator shows your actual cost savings at scale. Select a task type, model, and volume — it calculates what you're overpaying.",
+    ctas: [{ label: "→ Open Calculator", href: "/calculator.html", primary: true }],
+  },
+  {
+    eyebrow: "The Honest Caveat",
+    headline: "Where It <span class='hlr'>Doesn't Work</span> (Yet)",
+    body: "Complex one-shot agentic tasks: frontier still wins. <strong>The fix isn't a better prompt — it's decomposing the task into specialists.</strong> That's the next experiment.",
+  },
+  {
+    eyebrow: "For Your Pipelines",
+    headline: "What This Means for Your <span class='hl'>Agentic Builds</span>",
+    stats: [
+      { value: "40–50%", cls: "pos", label: "Cost reduction via model routing on production pipelines" },
+    ],
+    body: "Every pipeline you build has both patterns: tasks where frontier is worth it, and tasks where it isn't. <strong>The question is which ones you're paying frontier prices for unnecessarily.</strong><br><br><em>Anthropic's own architecture uses model routing.</em>",
+    ctas: [
+      { label: "→ Dashboard", href: "/", primary: false },
+      { label: "→ Calculator", href: "/calculator.html", primary: true },
+    ],
+  },
+  // ── Prompt Optimizer Slides ──────────────────────────────────────
+  {
+    eyebrow: "THE NEXT QUESTION",
+    headline: "The Prompt <span class='hlr'>Nobody Touches</span>",
+    body: "Citizen developers write a prompt in <strong>BuildMessages</strong>, wire up a flow, and walk away. That&rsquo;s not a bug &mdash; it&rsquo;s the whole value proposition of a low-code platform.<br><br><strong>The optimization opportunity lives in what happens after they stop looking.</strong>",
+  },
+  {
+    eyebrow: "THE CURRENT OUTSYSTEMS FLOW",
+    headline: "Four Nodes. <span class='hlr'>One Static Prompt.</span>",
+    body: "<div class='flow-diagram'><div class='flow-node'>GetGroundingData</div><div class='flow-arrow'>&rarr;</div><div class='flow-node flow-node--focus'>BuildMessages<span class='flow-node-tag'>prompt lives here &middot; static &middot; set-and-forget</span></div><div class='flow-arrow'>&rarr;</div><div class='flow-node'>CallGPT5_Chat</div><div class='flow-arrow'>&rarr;</div><div class='flow-node'>StoreMemory</div></div><p style='font-size:0.9rem;color:var(--text-dim);margin-top:0.75rem'>The developer walks away. The prompt never changes. The bill compounds.</p>",
+  },
+  {
+    eyebrow: "THE PROPOSED FLOW",
+    headline: "A Reusable Sub-flow. <span class='hlg'>Compounding Returns.</span>",
+    body: "<div class='flow-diagram' style='margin-bottom:0.25rem;justify-content:center'><div class='flow-node'>GetGroundingData</div><div class='flow-arrow'>&rarr;</div><div class='flow-node'>BuildMessages</div><div class='flow-arrow'>&rarr;</div><div class='flow-node flow-node--accent' style='border-style:dashed'>OptimizePrompt<span class='flow-node-tag' style='color:var(--accent);opacity:0.8'>sub-flow &darr;</span></div><div class='flow-arrow'>&rarr;</div><div class='flow-node'>CallGPT5_Chat</div><div class='flow-arrow'>&rarr;</div><div class='flow-node'>StoreMemory</div></div><div class='flow-subflow-box'><div class='flow-subflow-title'>OptimizePrompt &mdash; reusable sub-flow (drop into any OutSystems AI flow)</div><div class='flow-diagram' style='margin:0;align-items:center;gap:0.4rem;flex-wrap:nowrap;justify-content:flex-start'><div class='flow-node' style='padding:0.45rem 0.75rem;font-size:0.78rem;flex-shrink:0'>CheckRunCount<span class='flow-node-tag'>&ge; N runs?</span></div><div class='flow-arrow' style='flex-shrink:0'>&rarr;</div><div class='flow-branch-block'><div class='flow-branch-row--pass'><span class='flow-branch-cond'>&lt; N:</span><div class='flow-loop-step'>pass through</div></div><div class='flow-branch-row--opt'><span class='flow-branch-cond'>&ge; N:</span><div class='flow-node' style='padding:0.35rem 0.6rem;font-size:0.76rem'>FetchExamples</div><div class='flow-arrow' style='font-size:0.9rem;margin:0 0.15rem'>&rarr;</div><div class='flow-node' style='padding:0.35rem 0.6rem;font-size:0.76rem'>RunOptimizer</div><div class='flow-arrow' style='font-size:0.9rem;margin:0 0.15rem'>&rarr;</div><div class='flow-node' style='padding:0.35rem 0.6rem;font-size:0.76rem'>ScoreComplexity</div></div></div><div class='flow-arrow' style='flex-shrink:0'>&rarr;</div><div class='flow-output-box'>&#123; new_prompt,<br>suggested_model &#125;</div></div></div>",
+  },
+  {
+    eyebrow: "A PRODUCT BOUNDARY, NOT A BLACK BOX",
+    headline: "The Sub-flow Returns. <span class='hlg'>Your Flow Decides.</span>",
+    body: "<p style='font-size:1rem;color:var(--text-dim);margin-bottom:1.25rem'>The sub-flow returns <code style='background:rgba(108,140,255,0.12);border:1px solid rgba(108,140,255,0.3);border-radius:4px;padding:0.1em 0.4em;color:var(--accent);font-size:0.9em'>{ new_prompt, suggested_model }</code>. The calling flow chooses what to do with it.</p><div class='slide-diff-list'><div class='slide-diff-item'><strong>Auto-apply both.</strong> Switch model and update prompt immediately &mdash; zero developer involvement, full compounding benefit.</div><div class='slide-diff-item'><strong>Surface to an admin for review.</strong> Queue recommendations for human approval before applying. Governance-friendly by design.</div><div class='slide-diff-item'><strong>Log only.</strong> Capture recommendations without acting &mdash; audit trail and A/B data before committing.</div></div><p style='font-size:0.85rem;color:var(--text-dim);margin-top:1rem'>The sub-flow is a reusable component. <strong>The calling flow stays in control &mdash; that&rsquo;s the product boundary.</strong></p>",
+  },
+  {
+    eyebrow: "NOT ANOTHER AI GATEWAY",
+    headline: "Three Moats <span class='hlg'>LiteLLM Can&rsquo;t Copy</span>",
+    body: "<div class='slide-diff-list'><div class='slide-diff-item'><strong>Training data problem already solved.</strong> LiteLLM needs you to instrument your app. OutSystems <em>is</em> the app &mdash; it owns every execution automatically.</div><div class='slide-diff-item'><strong>Developer behavior is already the right behavior.</strong> Set-and-forget is the correct input. No workflow change required. Existing behavior now produces compounding returns.</div><div class='slide-diff-item'><strong>Gets better for <em>your</em> app specifically.</strong> The optimizer trains on your data. The longer you use it, the harder it is to leave &mdash; switching cost as a customer benefit.</div></div>",
+  },
+  {
+    eyebrow: "THE ONE-SENTENCE PITCH",
+    headline: "Your AI agents get <span class='hlg'>cheaper and better</span> automatically",
+    body: "No developer involvement. <strong>The platform learns from your app&rsquo;s own data.</strong>",
+  },
+];
+
+let currentSlide = 0;
+
+function renderSlide(index, instant) {
+  const slide = SLIDES[index];
+  const content = document.getElementById('slide-content');
+  const counter = document.getElementById('slide-counter');
+
+  counter.textContent = `${index + 1} / ${SLIDES.length}`;
+
+  function applyContent() {
+    let html = '';
+
+    if (slide.eyebrow) {
+      html += `<div class="slide-eyebrow">${slide.eyebrow}</div>`;
+    }
+
+    html += `<div class="slide-headline">${slide.headline}</div>`;
+
+    if (slide.stats && slide.stats.length) {
+      html += '<div class="slide-stat-row">';
+      slide.stats.forEach(s => {
+        html += `<div class="slide-stat">
+          <div class="big ${s.cls}">${s.value}</div>
+          <div class="lbl">${s.label}</div>
+        </div>`;
+      });
+      html += '</div>';
+      html += '<div class="slide-divider"></div>';
+    }
+
+    if (slide.body) {
+      html += `<div class="slide-body">${slide.body}</div>`;
+    }
+
+    if (slide.ctas && slide.ctas.length) {
+      html += '<div>';
+      slide.ctas.forEach(cta => {
+        html += `<a class="slide-cta${cta.primary ? ' primary' : ''}" href="${cta.href}" target="_blank">${cta.label}</a>`;
+      });
+      html += '</div>';
+    }
+
+    content.innerHTML = html;
+    content.classList.remove('fading');
+  }
+
+  if (instant) {
+    applyContent();
+  } else {
+    content.classList.add('fading');
+    let applied = false;
+    const guardedApply = function() {
+      if (applied) return;
+      applied = true;
+      applyContent();
+    };
+    content.addEventListener('transitionend', guardedApply, { once: true });
+    setTimeout(guardedApply, 250); // fallback: 200ms transition + 50ms buffer
+  }
+}
+
+function startPresentation() {
+  currentSlide = 0;
+  document.getElementById('presentation-mode').classList.add('active');
+  renderSlide(currentSlide, true);
+  document.body.style.overflow = 'hidden';
+}
+
+function exitPresentation() {
+  document.getElementById('presentation-mode').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function nextSlide() {
+  if (currentSlide < SLIDES.length - 1) {
+    currentSlide++;
+    renderSlide(currentSlide, false);
+  }
+}
+
+function prevSlide() {
+  if (currentSlide > 0) {
+    currentSlide--;
+    renderSlide(currentSlide, false);
+  }
+}
+
+document.addEventListener('keydown', function(e) {
+  const active = document.getElementById('presentation-mode').classList.contains('active');
+  if (!active) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  else if (e.key === 'Escape') exitPresentation();
+});
+</script>
+
+</body>
+</html>

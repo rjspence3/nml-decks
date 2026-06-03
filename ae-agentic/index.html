@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Agentic AI: What It Means for Your Organization — OutSystems</title>
+<style>
+  :root {
+    --bg: #0D1B2A;
+    --bg2: #112236;
+    --bg3: #162840;
+    --red: #E8173E;
+    --red-dim: rgba(232,23,62,0.15);
+    --red-glow: rgba(232,23,62,0.3);
+    --white: #FFFFFF;
+    --text-secondary: #8FA8BF;
+    --text-dim: #5A7A94;
+    --accent-blue: #1E90D4;
+    --accent-green: #21C97A;
+    --accent-amber: #F59E0B;
+    --border: rgba(255,255,255,0.08);
+    --border-red: rgba(232,23,62,0.4);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #000;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* ─── DECK CONTAINER ─── */
+  #deck {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .slide-viewport {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ─── SLIDES ─── */
+  .slide {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .slide.active { display: flex; }
+
+  .slide.title-slide {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .slide.two-col {
+    display: none;
+    flex-direction: column;
+  }
+  .slide.two-col.active { display: flex; }
+
+  .two-col-main {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    min-height: 0;
+  }
+
+  .slide.closing-slide {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* ─── CHEAT SHEET SLIDES ─── */
+  .slide.cheat-sheet {
+    background: #F5F7FA;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .slide.cheat-sheet.active { display: flex; }
+
+  .ae-banner {
+    background: #1a2e40;
+    border-bottom: 3px solid #E8173E;
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .ae-banner-title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #E8173E;
+  }
+  .ae-banner-warning {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5A7A94;
+    border: 1px solid rgba(90,122,148,0.4);
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  .cheat-body {
+    flex: 1;
+    padding: 20px 40px 60px;
+    overflow-y: auto;
+  }
+
+  .cheat-page-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: #0D1B2A;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #E8173E;
+  }
+
+  .cheat-section {
+    margin-bottom: 20px;
+  }
+
+  .cheat-concept-header {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #E8173E;
+    margin-bottom: 8px;
+    padding: 5px 10px;
+    background: rgba(232,23,62,0.08);
+    border-left: 3px solid #E8173E;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .cheat-q-block {
+    margin-bottom: 10px;
+    padding: 10px 14px;
+    background: #fff;
+    border: 1px solid #e0e8f0;
+    border-radius: 8px;
+  }
+
+  .cheat-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a2e40;
+    margin-bottom: 5px;
+    line-height: 1.35;
+  }
+  .cheat-q::before {
+    content: 'Q: ';
+    color: #1E90D4;
+  }
+
+  .cheat-answer-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #21C97A;
+    margin-bottom: 3px;
+  }
+
+  .cheat-answer {
+    font-size: 12px;
+    color: #2a4a66;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  /* Cheat sheet 2-column layout */
+  .cheat-two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .cheat-col-header {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #5A7A94;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #dde6ef;
+  }
+
+  /* Objections cheat sheet */
+  .objection-item {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #e0e8f0;
+    border-radius: 8px;
+    border-left: 3px solid #E8173E;
+  }
+
+  .objection-num {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #E8173E;
+    margin-bottom: 3px;
+  }
+
+  .objection-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a2e40;
+    margin-bottom: 6px;
+    line-height: 1.35;
+  }
+
+  .objection-stat {
+    font-size: 11px;
+    color: #1E90D4;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .objection-response {
+    font-size: 12px;
+    color: #2a4a66;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .objection-response::before {
+    content: '"';
+    font-style: normal;
+    font-weight: 700;
+    color: #21C97A;
+  }
+  .objection-response::after {
+    content: '"';
+    font-style: normal;
+    font-weight: 700;
+    color: #21C97A;
+  }
+
+  /* Hard questions */
+  .gap-item {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #e0e8f0;
+    border-radius: 8px;
+  }
+
+  .gap-num {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #F59E0B;
+    margin-bottom: 4px;
+  }
+
+  .gap-q {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a2e40;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+
+  .gap-answer-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #21C97A;
+    margin-bottom: 5px;
+  }
+
+  .gap-answer {
+    font-size: 12px;
+    color: #2a4a66;
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .gap-pattern {
+    font-size: 11px;
+    color: #5A7A94;
+    background: #f0f4f8;
+    padding: 6px 10px;
+    border-radius: 4px;
+    line-height: 1.5;
+  }
+
+  .gap-pattern strong {
+    color: #1a2e40;
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.08);
+    z-index: 100;
+  }
+  #progress-fill {
+    height: 100%;
+    background: var(--red);
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ─── SLIDE COUNTER ─── */
+  #slide-counter {
+    position: fixed;
+    bottom: 20px;
+    right: 28px;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+    z-index: 100;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ─── NAV ARROWS ─── */
+  .nav-arrow {
+    position: fixed;
+    bottom: 16px;
+    z-index: 100;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-size: 18px;
+    width: 40px; height: 40px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .nav-arrow:hover { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+  #nav-prev { left: 28px; }
+  #nav-next { right: 80px; }
+
+  /* ─── SECTION TAG ─── */
+  .section-tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 8px;
+  }
+
+  /* ─── TITLE SLIDE ─── */
+  .title-eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 20px;
+  }
+  .title-main {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+    max-width: 800px;
+    margin: 0 auto 20px;
+  }
+  .title-sub {
+    font-size: clamp(16px, 2vw, 22px);
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-bottom: 28px;
+  }
+  .title-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .logo-pill {
+    background: var(--red);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    padding: 6px 16px;
+    border-radius: 4px;
+  }
+  .logo-sub-text {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .title-divider {
+    width: 64px;
+    height: 3px;
+    background: var(--red);
+    margin: 0 auto 24px;
+    border-radius: 2px;
+  }
+
+  /* Three Gaps box on title slide */
+  .three-gaps-box {
+    background: var(--bg2);
+    border: 1px solid var(--border-red);
+    border-radius: 14px;
+    padding: 20px 32px;
+    max-width: 680px;
+    margin: 0 auto 16px;
+    text-align: left;
+  }
+  .three-gaps-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .gap-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .gap-row:last-child { margin-bottom: 0; }
+  .gap-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--red-dim);
+    border: 1px solid var(--border-red);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .gap-name {
+    font-size: clamp(14px, 1.5vw, 17px);
+    font-weight: 700;
+    color: var(--white);
+  }
+  .gap-desc {
+    font-size: clamp(12px, 1.2vw, 14px);
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .title-stat-pill {
+    background: rgba(30, 144, 212, 0.1);
+    border: 1px solid rgba(30, 144, 212, 0.3);
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 13px;
+    color: var(--accent-blue);
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+
+  /* ─── TWO-COL SLIDES ─── */
+  .col-left {
+    width: 50%;
+    padding: 28px 32px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .col-right {
+    width: 50%;
+    padding: 28px 48px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .slide-title {
+    font-size: clamp(24px, 3vw, 44px);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .slide-subtitle {
+    font-size: 14px;
+    color: var(--red);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 16px;
+  }
+
+  .metaphor-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    margin-bottom: 5px;
+  }
+  .metaphor-text {
+    font-size: clamp(13px, 1.5vw, 17px);
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.5;
+    margin-bottom: 14px;
+    padding-left: 12px;
+    border-left: 3px solid var(--red);
+  }
+
+  .bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-bottom: 12px;
+  }
+  .bullets li {
+    font-size: clamp(13px, 1.4vw, 16px);
+    color: var(--white);
+    line-height: 1.4;
+    padding-left: 18px;
+    position: relative;
+  }
+  .bullets li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .diagram-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 160px;
+    max-height: 280px;
+  }
+
+  /* ─── OS FOOTER ─── */
+  .os-footer {
+    flex-shrink: 0;
+    background: rgba(232,23,62,0.04);
+    border-top: 1px solid var(--border-red);
+    padding: 10px 36px 10px 48px;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+  }
+  .os-footer-badge {
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .os-footer-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .os-footer-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--red);
+    margin-bottom: 2px;
+  }
+  .os-footer-text {
+    font-size: clamp(11px, 1vw, 13px);
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+  .os-footer-questions {
+    width: 38%;
+    flex-shrink: 0;
+  }
+  .os-footer-q-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .discovery-q {
+    font-size: clamp(11px, 1vw, 13px);
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.4;
+    padding-left: 10px;
+    border-left: 2px solid var(--border-red);
+    margin-bottom: 5px;
+  }
+  .discovery-q:last-child { margin-bottom: 0; }
+
+  /* ─── CLOSING SLIDE ─── */
+  .closing-title {
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 800;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .closing-subtitle {
+    font-size: clamp(14px, 1.8vw, 20px);
+    color: var(--text-secondary);
+    margin-bottom: 28px;
+  }
+  .steps-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .step-card {
+    flex: 1;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 18px;
+    text-align: left;
+  }
+  .step-number {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 12px;
+  }
+  .step-card h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+  .step-card p {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+  .step-card .persona-row {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .persona-item {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    padding-left: 10px;
+    border-left: 2px solid rgba(30,144,212,0.4);
+  }
+  .persona-item strong {
+    color: var(--accent-blue);
+  }
+
+  .closing-footer {
+    flex-shrink: 0;
+    background: rgba(232,23,62,0.04);
+    border-top: 1px solid var(--border-red);
+    padding: 12px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .closing-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .roi-pill {
+    background: rgba(33,201,122,0.1);
+    border: 1px solid rgba(33,201,122,0.3);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--accent-green);
+    font-weight: 600;
+  }
+  .closing-discovery {
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-style: italic;
+    line-height: 1.4;
+    padding-left: 10px;
+    border-left: 2px solid var(--border-red);
+    max-width: 420px;
+    text-align: right;
+  }
+
+  /* ─── DECORATIVE ─── */
+  .corner-accent {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at 100% 100%, rgba(232,23,62,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .slide::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+
+  /* Stats panel in right col */
+  .stats-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .stat-bar-container {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .stat-bar {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--accent-green);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    width: 90px;
+    flex-shrink: 0;
+  }
+  .stat-value {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent-green);
+    width: 52px;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .time-compare {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 10px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .time-col {
+    flex: 1;
+    text-align: center;
+  }
+  .time-big {
+    font-size: clamp(22px, 2.5vw, 30px);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .time-big.good { color: var(--accent-green); }
+  .time-big.bad { color: #E87070; }
+  .time-label {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+  .time-vs {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dim);
+  }
+
+  /* Tier PII model */
+  .tier-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .tier-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg2);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .tier-badge {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tier-1 { background: rgba(232,23,62,0.2); color: #E8173E; }
+  .tier-2 { background: rgba(245,158,11,0.2); color: #F59E0B; }
+  .tier-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* MCP diagram specifics */
+  .mcp-panel {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    flex: 1;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+  }
+  .mcp-panel-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .mcp-primitives {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .mcp-primitive {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    background: rgba(30,144,212,0.07);
+    border: 1px solid rgba(30,144,212,0.2);
+    border-radius: 6px;
+  }
+  .mcp-p-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-blue);
+    width: 70px;
+    flex-shrink: 0;
+  }
+  .mcp-p-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+  }
+  .adoption-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(33,201,122,0.08);
+    border: 1px solid rgba(33,201,122,0.25);
+    border-radius: 20px;
+    padding: 5px 14px;
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--accent-green);
+    font-weight: 600;
+    width: fit-content;
+  }
+
+  /* ─── PORTRAIT OVERLAY ─── */
+  #rotate-prompt {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    z-index: 9999;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    gap: 1.5rem;
+  }
+  #rotate-prompt h2 { font-size: 22px; font-weight: 700; color: #fff; margin: 0; }
+  #rotate-prompt p { font-size: 15px; color: var(--text-secondary); line-height: 1.5; max-width: 22rem; margin: 0; }
+
+  @media screen and (orientation: portrait) and (max-width: 1023px) {
+    #rotate-prompt { display: flex; }
+  }
+
+  @supports (bottom: env(safe-area-inset-bottom)) {
+    #slide-counter { bottom: max(20px, calc(20px + env(safe-area-inset-bottom))); }
+    .nav-arrow { bottom: max(16px, calc(16px + env(safe-area-inset-bottom))); }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="slide-counter">1 / 7</div>
+<button class="nav-arrow" id="nav-prev" aria-label="Previous slide">&#8592;</button>
+<button class="nav-arrow" id="nav-next" aria-label="Next slide">&#8594;</button>
+
+<div id="rotate-prompt" role="status" aria-live="polite">
+  <svg width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+    <rect x="22" y="6" width="28" height="46" rx="5" stroke="#5A7A94" stroke-width="2" fill="none"/>
+    <circle cx="36" cy="47" r="2.5" stroke="#5A7A94" stroke-width="1.5" fill="none"/>
+    <path d="M52 24 Q62 24 64 36 Q66 48 56 54" stroke="#E8173E" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    <path d="M56 54 L52 50 M56 54 L60 50" stroke="#E8173E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h2>Rotate your device</h2>
+  <p>This presentation is designed for landscape mode.</p>
+</div>
+
+<div id="deck">
+<div class="slide-viewport">
+
+<!-- ════════════════════════════════════════════
+     SLIDE 1 — TITLE + THREE GAPS
+     ════════════════════════════════════════════ -->
+<div class="slide title-slide active" id="slide-1">
+  <div class="corner-accent"></div>
+  <div class="title-eyebrow">OutSystems Agentic Technical Lab</div>
+  <h1 class="title-main">Agentic AI:<br>What It Means for<br>Your Organization</h1>
+  <div class="title-divider"></div>
+  <div class="three-gaps-box">
+    <div class="three-gaps-label">We solve three gaps every enterprise encounters when deploying AI</div>
+    <div class="gap-row">
+      <div class="gap-icon">🧭</div>
+      <div>
+        <div class="gap-name">The Context Gap</div>
+        <div class="gap-desc">AI tools build blind to your architecture — they don't know your systems, dependencies, or data rules</div>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-icon">💥</div>
+      <div>
+        <div class="gap-name">The Blast Radius</div>
+        <div class="gap-desc">Ungoverned changes cascade unpredictably — one agent action breaks downstream systems you didn't anticipate</div>
+      </div>
+    </div>
+    <div class="gap-row">
+      <div class="gap-icon">🔒</div>
+      <div>
+        <div class="gap-name">The Governance Gap</div>
+        <div class="gap-desc">CISOs have zero visibility into what agents access — no audit trail, no accountability</div>
+      </div>
+    </div>
+  </div>
+  <div class="title-stat-pill">72% of Global 2000 have agents in production — only 14.4% have governance approval</div>
+  <div class="title-logo">
+    <span class="logo-pill">OutSystems</span>
+    <span class="logo-sub-text">Agentic Systems Engineering (ASE)</span>
+  </div>
+  <div style="margin-top:20px; font-size:13px; color:var(--text-dim);">Use ← → arrow keys or click arrows to navigate</div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 2 — ORCHESTRATION
+     ════════════════════════════════════════════ -->
+<div class="slide two-col" id="slide-2">
+  <div class="two-col-main">
+    <div class="col-left">
+      <div class="section-tag">Concept 1 of 6</div>
+      <h2 class="slide-title">Orchestration</h2>
+      <p class="slide-subtitle">Why One Agent Isn't Enough</p>
+      <div class="metaphor-label">What It Means</div>
+      <p class="metaphor-text">Multiple specialized agents working together, each focused on what it does best, directed toward a shared goal by an orchestrator.</p>
+      <div class="metaphor-label">Banking Example</div>
+      <p class="metaphor-text" style="margin-bottom:12px;">When a loan origination agent needs to check compliance, it doesn't just look for "rules" and hope for the best. It delegates to a Compliance Agent that knows banking regulations, handles the check, and returns: pass/fail.<br><strong style="color:var(--white);">One goal. Specialized agents. Proven outcome.</strong></p>
+      <ul class="bullets">
+        <li>Each agent is a specialist — not a generalist trying to do everything</li>
+        <li>The orchestrator routes tasks, coordinates results, and resolves conflicts without human input at each step</li>
+        <li>Agents that don't know about each other create duplication, conflicts, and unpredictable outcomes</li>
+      </ul>
+    </div>
+    <div class="col-right">
+      <div class="diagram-panel">
+        <svg viewBox="0 0 360 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <circle cx="180" cy="110" r="36" fill="#E8173E" fill-opacity="0.15" stroke="#E8173E" stroke-width="1.5"/>
+          <text x="180" y="105" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="700" fill="#E8173E" letter-spacing="0.5">ORCHESTRATOR</text>
+          <text x="180" y="119" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#8FA8BF">Loan Origination</text>
+          <line x1="180" y1="74" x2="180" y2="36" stroke="#E8173E" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="148" y1="90" x2="96" y2="60" stroke="#E8173E" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="148" y1="128" x2="76" y2="158" stroke="#E8173E" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="180" y1="146" x2="180" y2="186" stroke="#E8173E" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="212" y1="128" x2="284" y2="158" stroke="#E8173E" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+          <line x1="212" y1="90" x2="262" y2="60" stroke="#E8173E" stroke-width="1" stroke-dasharray="3,2" opacity="0.5"/>
+          <rect x="148" y="14" width="64" height="28" rx="6" fill="#162840" stroke="#E8173E" stroke-width="1.5"/>
+          <text x="180" y="31" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#E8173E" font-weight="700">Compliance</text>
+          <rect x="52" y="44" width="64" height="28" rx="6" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="84" y="61" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#1E90D4" font-weight="600">Credit Check</text>
+          <rect x="32" y="144" width="64" height="28" rx="6" fill="#162840" stroke="#F59E0B" stroke-width="1"/>
+          <text x="64" y="161" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#F59E0B" font-weight="600">Risk Analysis</text>
+          <rect x="148" y="188" width="64" height="28" rx="6" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="180" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#1E90D4" font-weight="600">Docs &amp; Filing</text>
+          <rect x="256" y="144" width="64" height="28" rx="6" fill="#162840" stroke="#21C97A" stroke-width="1"/>
+          <text x="288" y="161" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A" font-weight="600">Approval Gate</text>
+          <rect x="238" y="44" width="64" height="28" rx="6" fill="#162840" stroke="#F59E0B" stroke-width="1"/>
+          <text x="270" y="61" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#F59E0B" font-weight="600">CRM Lookup</text>
+          <circle r="3" fill="#E8173E" opacity="0.8">
+            <animateMotion dur="2s" repeatCount="indefinite" path="M180,74 L180,40"/>
+          </circle>
+          <circle r="3" fill="#E8173E" opacity="0.8">
+            <animateMotion dur="2.4s" repeatCount="indefinite" path="M148,90 L100,62"/>
+          </circle>
+          <circle r="3" fill="#E8173E" opacity="0.8">
+            <animateMotion dur="1.8s" repeatCount="indefinite" path="M212,90 L258,62"/>
+          </circle>
+        </svg>
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--text-dim); text-align:center;">Compliance agent handles banking regulations. Orchestrator handles everything else.</div>
+    </div>
+  </div>
+  <div class="os-footer">
+    <div class="os-footer-badge">OutSystems</div>
+    <div class="os-footer-content">
+      <div class="os-footer-label">Platform Tie-In</div>
+      <p class="os-footer-text">Agent orchestration built into the platform. Agents coordinate natively — no custom integration plumbing, no hand-rolled exception handling. The failure path is as governed as the happy path.</p>
+    </div>
+    <div class="os-footer-questions">
+      <div class="os-footer-q-label">Discovery Question</div>
+      <div class="discovery-q">"What happens when you deploy AI agents that don't know about each other?"</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 3 — GOVERNANCE VS GUARDRAILS
+     ════════════════════════════════════════════ -->
+<div class="slide two-col" id="slide-3">
+  <div class="two-col-main">
+    <div class="col-left">
+      <div class="section-tag">Concept 2 of 6</div>
+      <h2 class="slide-title">Governance vs.<br>Guardrails</h2>
+      <p class="slide-subtitle">Who's Accountable?</p>
+      <div class="metaphor-label">The CISO Reality</div>
+      <p class="metaphor-text">92% of CISOs lack visibility into what AI agents access. The problem isn't policy — it's that policies live in developer memory and code reviews. Inconsistent. Unauditable. Risk-prone.</p>
+      <div class="metaphor-label">The Critical Distinction</div>
+      <ul class="bullets" style="margin-bottom:10px;">
+        <li><strong style="color:var(--accent-amber)">Governance</strong> = rules you write (who approved this agent, what data can it access, who audits its decisions)</li>
+        <li><strong style="color:var(--accent-green)">Guardrails</strong> = rules the platform enforces automatically — not a checklist, not a code review, a runtime guarantee</li>
+        <li>For a CISO, guardrails are non-negotiable because they don't depend on developer discipline</li>
+      </ul>
+      <div class="tier-list">
+        <div class="tier-item">
+          <span class="tier-badge tier-1">Tier 1</span>
+          <span class="tier-text">Critical data (SSNs, CVV, passwords) — agents <strong style="color:var(--white)">never see it</strong>. Blocked at runtime.</span>
+        </div>
+        <div class="tier-item">
+          <span class="tier-badge tier-2">Tier 2</span>
+          <span class="tier-text">High-risk data (IBANs, account numbers) — automatically <strong style="color:var(--white)">redacted and fully audited</strong>.</span>
+        </div>
+      </div>
+    </div>
+    <div class="col-right">
+      <div class="diagram-panel" style="min-height:200px;">
+        <svg viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <rect x="10" y="20" width="145" height="160" rx="10" fill="#112236" stroke="#F59E0B" stroke-width="1" stroke-dasharray="4,3"/>
+          <text x="82" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#F59E0B" letter-spacing="0.5">GUARDRAILS</text>
+          <text x="82" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#8FA8BF">Platform-enforced</text>
+          <rect x="34" y="72" width="96" height="22" rx="5" fill="#1a2e40" stroke="#F59E0B" stroke-width="0.8" opacity="0.8"/>
+          <text x="82" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#F59E0B">Block Tier 1 data</text>
+          <rect x="34" y="100" width="96" height="22" rx="5" fill="#1a2e40" stroke="#F59E0B" stroke-width="0.8" opacity="0.8"/>
+          <text x="82" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#F59E0B">Redact Tier 2 data</text>
+          <rect x="34" y="128" width="96" height="22" rx="5" fill="#1a2e40" stroke="#F59E0B" stroke-width="0.8" opacity="0.8"/>
+          <text x="82" y="142" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#F59E0B">Approval thresholds</text>
+          <rect x="34" y="156" width="96" height="20" rx="5" fill="#1a2e40" stroke="#F59E0B" stroke-width="0.8" opacity="0.5"/>
+          <text x="82" y="169" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#8FA8BF" font-style="italic">Enforced at runtime</text>
+          <rect x="185" y="10" width="148" height="178" rx="10" fill="#112236" stroke="#21C97A" stroke-width="1.5"/>
+          <text x="259" y="34" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="700" fill="#21C97A" letter-spacing="0.5">GOVERNANCE</text>
+          <text x="259" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#8FA8BF">Proactive + auditable</text>
+          <rect x="202" y="60" width="110" height="20" rx="5" fill="#1a2e40" stroke="#21C97A" stroke-width="0.8"/>
+          <text x="257" y="73" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A">Who approved this agent</text>
+          <rect x="202" y="86" width="110" height="20" rx="5" fill="#1a2e40" stroke="#21C97A" stroke-width="0.8"/>
+          <text x="257" y="99" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A">What data it can access</text>
+          <rect x="202" y="112" width="110" height="20" rx="5" fill="#1a2e40" stroke="#21C97A" stroke-width="0.8"/>
+          <text x="257" y="125" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A">Role-based permissions</text>
+          <rect x="202" y="138" width="110" height="20" rx="5" fill="#1a2e40" stroke="#21C97A" stroke-width="0.8"/>
+          <text x="257" y="151" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A">Every decision audited</text>
+          <rect x="202" y="162" width="110" height="20" rx="5" fill="#1a2e40" stroke="#21C97A" stroke-width="1"/>
+          <text x="257" y="175" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A" font-weight="600">Full audit trail ✓</text>
+          <circle cx="167" cy="100" r="14" fill="#E8173E"/>
+          <text x="167" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">VS</text>
+        </svg>
+      </div>
+      <div style="margin-top:10px; font-size:12px; color:var(--text-secondary); text-align:center; background:rgba(232,23,62,0.06); padding:8px 12px; border-radius:6px;">
+        <strong style="color:var(--red);">81%</strong> of enterprises experienced agent security incidents.<br>
+        <span style="color:var(--text-dim);">Guardrails stop. Governance proves it never happened.</span>
+      </div>
+    </div>
+  </div>
+  <div class="os-footer">
+    <div class="os-footer-badge">OutSystems</div>
+    <div class="os-footer-content">
+      <div class="os-footer-label">Platform Tie-In</div>
+      <p class="os-footer-text">Guardrails enforced at runtime. Not a checklist. Not a code review. A platform guarantee — tiered PII protection, approval gates for high-stakes actions, and complete audit trails built into every agent.</p>
+    </div>
+    <div class="os-footer-questions">
+      <div class="os-footer-q-label">Discovery Question</div>
+      <div class="discovery-q">"If a compromise happens, can your team trace every decision an agent made?"</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 4 — MCP (REPLACES A2A)
+     ════════════════════════════════════════════ -->
+<div class="slide two-col" id="slide-4">
+  <div class="two-col-main">
+    <div class="col-left">
+      <div class="section-tag">Concept 3 of 6</div>
+      <h2 class="slide-title">Protocols</h2>
+      <p class="slide-subtitle">How Tools Talk to Your Enterprise</p>
+      <div class="metaphor-label">The Problem Today</div>
+      <p class="metaphor-text">Your enterprise uses Claude Code, Cursor, GitHub Copilot, Windsurf — each integrates differently. Custom connections for every tool-to-system pair. Hard to manage. Harder to govern.</p>
+      <div class="metaphor-label">MCP — Model Context Protocol</div>
+      <p class="metaphor-text" style="margin-bottom:10px;"><strong style="color:var(--white);">Think of MCP as USB-C for AI.</strong> One standard plug. Any compatible tool connects to any compatible server. Tools discover what's available, ask for what they need, call it.</p>
+      <ul class="bullets">
+        <li>Eliminates the N×M custom integration problem — one standard handles all connections</li>
+        <li>Adopted by Claude Code, Cursor, GitHub Copilot, VS Code, Gemini, ChatGPT</li>
+        <li>10,000+ published MCP servers today — your systems can be one of them</li>
+      </ul>
+    </div>
+    <div class="col-right" style="display:flex; flex-direction:column; justify-content:center; gap:10px;">
+      <div class="diagram-panel">
+        <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <!-- AI Tools (left) -->
+          <text x="62" y="18" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#8FA8BF" letter-spacing="0.5">AI TOOLS</text>
+          <rect x="10" y="26" width="100" height="22" rx="5" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="60" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#1E90D4" font-weight="600">Claude Code</text>
+          <rect x="10" y="56" width="100" height="22" rx="5" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="60" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#1E90D4" font-weight="600">Cursor</text>
+          <rect x="10" y="86" width="100" height="22" rx="5" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="60" y="100" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#1E90D4" font-weight="600">GitHub Copilot</text>
+          <rect x="10" y="116" width="100" height="22" rx="5" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="60" y="130" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#1E90D4" font-weight="600">Windsurf</text>
+          <rect x="10" y="146" width="100" height="22" rx="5" fill="#162840" stroke="#5A7A94" stroke-width="0.8" opacity="0.6"/>
+          <text x="60" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#5A7A94">+ any MCP client</text>
+          <!-- MCP Hub (center) -->
+          <rect x="135" y="55" width="90" height="90" rx="12" fill="#1a2e40" stroke="#E8173E" stroke-width="2"/>
+          <text x="180" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#E8173E">MCP</text>
+          <text x="180" y="103" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#8FA8BF">Universal</text>
+          <text x="180" y="115" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#8FA8BF">Connector</text>
+          <text x="180" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#E8173E">USB-C for AI</text>
+          <!-- Enterprise Systems (right) -->
+          <text x="298" y="18" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#8FA8BF" letter-spacing="0.5">YOUR SYSTEMS</text>
+          <rect x="250" y="26" width="100" height="22" rx="5" fill="#162840" stroke="#21C97A" stroke-width="1"/>
+          <text x="300" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A" font-weight="600">Salesforce / CRM</text>
+          <rect x="250" y="56" width="100" height="22" rx="5" fill="#162840" stroke="#21C97A" stroke-width="1"/>
+          <text x="300" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A" font-weight="600">SAP / ERP</text>
+          <rect x="250" y="86" width="100" height="22" rx="5" fill="#162840" stroke="#21C97A" stroke-width="1"/>
+          <text x="300" y="100" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A" font-weight="600">Data Warehouse</text>
+          <rect x="250" y="116" width="100" height="22" rx="5" fill="#162840" stroke="#21C97A" stroke-width="1"/>
+          <text x="300" y="130" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#21C97A" font-weight="600">Internal APIs</text>
+          <rect x="250" y="146" width="100" height="22" rx="5" fill="#162840" stroke="#5A7A94" stroke-width="0.8" opacity="0.6"/>
+          <text x="300" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#5A7A94">+ 10,000+ servers</text>
+          <!-- Connection lines (left to MCP) -->
+          <line x1="110" y1="37" x2="134" y2="80" stroke="#1E90D4" stroke-width="0.8" opacity="0.5"/>
+          <line x1="110" y1="67" x2="134" y2="90" stroke="#1E90D4" stroke-width="0.8" opacity="0.5"/>
+          <line x1="110" y1="97" x2="134" y2="100" stroke="#1E90D4" stroke-width="0.8" opacity="0.5"/>
+          <line x1="110" y1="127" x2="134" y2="110" stroke="#1E90D4" stroke-width="0.8" opacity="0.5"/>
+          <!-- Connection lines (MCP to right) -->
+          <line x1="226" y1="80" x2="249" y2="37" stroke="#21C97A" stroke-width="0.8" opacity="0.5"/>
+          <line x1="226" y1="90" x2="249" y2="67" stroke="#21C97A" stroke-width="0.8" opacity="0.5"/>
+          <line x1="226" y1="100" x2="249" y2="97" stroke="#21C97A" stroke-width="0.8" opacity="0.5"/>
+          <line x1="226" y1="110" x2="249" y2="127" stroke="#21C97A" stroke-width="0.8" opacity="0.5"/>
+          <text x="180" y="188" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#5A7A94">One standard → any tool to any system</text>
+        </svg>
+      </div>
+      <div class="mcp-primitives">
+        <div class="mcp-primitive">
+          <span class="mcp-p-name">Tools</span>
+          <span class="mcp-p-desc">Actions the agent can call — get_data_model, generate_app, deploy, query_crm</span>
+        </div>
+        <div class="mcp-primitive">
+          <span class="mcp-p-name">Resources</span>
+          <span class="mcp-p-desc">Data the agent can read from connected systems</span>
+        </div>
+        <div class="mcp-primitive">
+          <span class="mcp-p-name">Prompts</span>
+          <span class="mcp-p-desc">Templated instructions the agent can invoke for consistent behavior</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="os-footer">
+    <div class="os-footer-badge">OutSystems</div>
+    <div class="os-footer-content">
+      <div class="os-footer-label">Platform Tie-In</div>
+      <p class="os-footer-text">The Enterprise Context Graph (ECG) is exposed via MCP. Every AI tool — Claude Code, Cursor, GitHub Copilot — sees the same governed, semantic view of your enterprise architecture, dependencies, and security policies.</p>
+    </div>
+    <div class="os-footer-questions">
+      <div class="os-footer-q-label">Discovery Question</div>
+      <div class="discovery-q">"What happens when different AI tools see different versions of your architecture?"</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 5 — AGENT DEPLOYMENT
+     ════════════════════════════════════════════ -->
+<div class="slide two-col" id="slide-5">
+  <div class="two-col-main">
+    <div class="col-left">
+      <div class="section-tag">Concept 4 of 6</div>
+      <h2 class="slide-title">Agent Deployment</h2>
+      <p class="slide-subtitle">From Idea to Production</p>
+      <div class="metaphor-label">The Testing Problem</div>
+      <p class="metaphor-text">Deploying an AI agent isn't like deploying a traditional app. Agents make probabilistic decisions. Output varies. How do you test that — and how do you prove it to a regulator?</p>
+      <div class="metaphor-label">Real Example: Fraud Detection</div>
+      <p class="metaphor-text" style="margin-bottom:8px;">A bank's fraud detection agent runs against 10,000 known fraud cases (Golden Dataset) before going live. The scorecard is what you show the regulator.</p>
+      <ul class="bullets">
+        <li><strong style="color:var(--accent-blue)">Evals</strong>: Automated probabilistic testing — run the agent 10–20 times, score quality across dimensions</li>
+        <li><strong style="color:var(--accent-blue)">Golden Dataset</strong>: Known-good cases you've already verified. Your quality baseline.</li>
+        <li><strong style="color:var(--accent-blue)">Execution Traces</strong>: Every decision the agent made, fully auditable. The compliance record.</li>
+      </ul>
+    </div>
+    <div class="col-right">
+      <div style="background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:12px;">
+        <div style="font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-dim); margin-bottom:12px;">Fraud Detection Agent — Eval Scorecard</div>
+        <div class="stat-row">
+          <span class="stat-label">Correctness</span>
+          <div class="stat-bar-container"><div class="stat-bar" style="width:97.3%;background:var(--accent-green);"></div></div>
+          <span class="stat-value">97.3%</span>
+        </div>
+        <div class="stat-row" style="margin-top:8px;">
+          <span class="stat-label">Safety</span>
+          <div class="stat-bar-container"><div class="stat-bar" style="width:99.1%;background:var(--accent-green);"></div></div>
+          <span class="stat-value">99.1%</span>
+        </div>
+        <div class="stat-row" style="margin-top:8px;">
+          <span class="stat-label">Relevance</span>
+          <div class="stat-bar-container"><div class="stat-bar" style="width:96.8%;background:var(--accent-green);"></div></div>
+          <span class="stat-value">96.8%</span>
+        </div>
+        <div style="margin-top:12px; font-size:11px; color:var(--text-dim); font-style:italic;">Run it again — different outputs, but scores stay within tolerance. This scorecard is your regulator conversation.</div>
+      </div>
+      <div class="time-compare">
+        <div class="time-col">
+          <div class="time-big good">4 wks</div>
+          <div class="time-label">OutSystems<br>to production</div>
+        </div>
+        <div class="time-vs">vs.</div>
+        <div class="time-col">
+          <div class="time-big bad">6–12 mo</div>
+          <div class="time-label">Traditional<br>deployment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="os-footer">
+    <div class="os-footer-badge">OutSystems</div>
+    <div class="os-footer-content">
+      <div class="os-footer-label">Platform Tie-In</div>
+      <p class="os-footer-text">Agent Workbench with native Evals — build, test, and deploy agents without external infrastructure. Golden Dataset management, execution traces, and continuous eval monitoring built in.</p>
+    </div>
+    <div class="os-footer-questions">
+      <div class="os-footer-q-label">Discovery Question</div>
+      <div class="discovery-q">"How would your team prove to a regulator that an AI agent is trustworthy?"</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 6 — LLM IN AN AGENT SYSTEM
+     ════════════════════════════════════════════ -->
+<div class="slide two-col" id="slide-6">
+  <div class="two-col-main">
+    <div class="col-left">
+      <div class="section-tag">Concept 5 of 6</div>
+      <h2 class="slide-title">The LLM —<br>Powerful but Blind</h2>
+      <p class="slide-subtitle">Without Context</p>
+      <div class="metaphor-label">The Analogy That Lands</div>
+      <p class="metaphor-text">An LLM is like an extremely well-read intern who has never worked in your company. It knows the world. It does not know <em>your world</em> — your architecture, your data rules, your dependencies.</p>
+      <div class="metaphor-label">The Problem</div>
+      <p class="metaphor-text" style="margin-bottom:10px;">Drop an LLM into your codebase with no context, and it will generate beautiful code that silently breaks downstream systems it has never heard of.</p>
+      <div class="metaphor-label">The Solution — Enterprise Context Graph (ECG)</div>
+      <ul class="bullets">
+        <li>Maps every cross-app dependency in your OutSystems estate</li>
+        <li>Encodes security policies, data access rules, and 200+ engineering patterns</li>
+        <li>The agent doesn't guess. It <strong style="color:var(--accent-green)">knows</strong> your architecture before writing a single line.</li>
+      </ul>
+    </div>
+    <div class="col-right">
+      <div class="diagram-panel" style="min-height:200px;">
+        <svg viewBox="0 0 300 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+          <!-- Enterprise boundary -->
+          <rect x="8" y="8" width="284" height="194" rx="14" fill="none" stroke="#5A7A94" stroke-width="1" stroke-dasharray="5,3"/>
+          <text x="150" y="24" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#5A7A94" letter-spacing="0.5">YOUR ENTERPRISE</text>
+          <!-- ECG layer -->
+          <rect x="22" y="32" width="256" height="158" rx="10" fill="#112236" stroke="#E8173E" stroke-width="1.2"/>
+          <text x="150" y="49" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" font-weight="700" fill="#E8173E" letter-spacing="0.4">ENTERPRISE CONTEXT GRAPH (ECG)</text>
+          <text x="150" y="62" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#8FA8BF">200+ patterns · dependencies · policies</text>
+          <!-- Agent scaffolding -->
+          <rect x="36" y="70" width="228" height="108" rx="8" fill="#162840" stroke="#1E90D4" stroke-width="1"/>
+          <text x="150" y="85" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" font-weight="600" fill="#1E90D4" letter-spacing="0.3">AGENT SCAFFOLDING</text>
+          <!-- LLM core -->
+          <ellipse cx="150" cy="130" rx="46" ry="34" fill="#1a2e40" stroke="#8FA8BF" stroke-width="1.5"/>
+          <text x="150" y="127" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#FFFFFF">LLM</text>
+          <text x="150" y="141" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#8FA8BF">Well-read intern</text>
+          <!-- Surrounding agent components -->
+          <rect x="116" y="91" width="68" height="18" rx="4" fill="#1E90D4" fill-opacity="0.15" stroke="#1E90D4" stroke-width="0.8"/>
+          <text x="150" y="103" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#1E90D4">Memory</text>
+          <rect x="44" y="120" width="52" height="18" rx="4" fill="#1E90D4" fill-opacity="0.15" stroke="#1E90D4" stroke-width="0.8"/>
+          <text x="70" y="132" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#1E90D4">Your Data</text>
+          <rect x="204" y="120" width="52" height="18" rx="4" fill="#1E90D4" fill-opacity="0.15" stroke="#1E90D4" stroke-width="0.8"/>
+          <text x="230" y="132" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#1E90D4">Actions</text>
+          <rect x="116" y="156" width="68" height="18" rx="4" fill="#21C97A" fill-opacity="0.15" stroke="#21C97A" stroke-width="0.8"/>
+          <text x="150" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#21C97A" font-weight="600">ECG Context ✓</text>
+          <text x="150" y="196" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8" fill="#5A7A94" font-style="italic">LLM is pluggable — swap providers without rebuilding</text>
+        </svg>
+      </div>
+      <div style="margin-top:10px; padding:10px 14px; background:rgba(33,201,122,0.07); border:1px solid rgba(33,201,122,0.2); border-radius:8px; font-size:12px; color:var(--text-secondary);">
+        Without ECG: beautiful code that breaks what it can't see.<br>
+        <strong style="color:var(--accent-green);">With ECG: agents have the map before they write a single line.</strong>
+      </div>
+    </div>
+  </div>
+  <div class="os-footer">
+    <div class="os-footer-badge">OutSystems</div>
+    <div class="os-footer-content">
+      <div class="os-footer-label">Platform Tie-In</div>
+      <p class="os-footer-text">ECG provides semantic understanding of your entire enterprise. Cross-app dependencies, security policies, 200+ engineering patterns. The agent doesn't guess — it knows your architecture.</p>
+    </div>
+    <div class="os-footer-questions">
+      <div class="os-footer-q-label">Discovery Question</div>
+      <div class="discovery-q">"What information do your developers need to stay confident in AI-generated code?"</div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     SLIDE 7 — WHAT TO DO NEXT (CLOSING)
+     ════════════════════════════════════════════ -->
+<div class="slide closing-slide" id="slide-7" style="flex-direction:column; align-items:stretch;">
+  <div class="corner-accent"></div>
+  <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 40px 12px;">
+    <div class="section-tag" style="margin-bottom:8px;">Your next move</div>
+    <h2 class="closing-title">What to Do Next</h2>
+    <p class="closing-subtitle">Three actions to start your agentic AI conversation</p>
+    <div class="steps-row">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h3>Get on Their Calendar</h3>
+        <p>Tell your customer you've learned something about agentic AI they need to know. Lead with the Three Gaps — every enterprise has them.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h3>Answer by Persona</h3>
+        <p>Use these answers for the first questions you'll get:</p>
+        <div class="persona-row">
+          <div class="persona-item"><strong>Developer</strong>: Can I keep using Claude Code / Cursor? → Yes, via MCP.</div>
+          <div class="persona-item"><strong>CTO</strong>: Do AI tools understand our architecture? → Yes, via ECG.</div>
+          <div class="persona-item"><strong>CISO</strong>: Can I see what agents accessed? → Yes, full audit trail.</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h3>Map Their Gaps</h3>
+        <p>When you hear these concerns, name the gap:</p>
+        <div class="persona-row">
+          <div class="persona-item">"Code breaks downstream" → <strong style="color:var(--red)">Context Gap</strong></div>
+          <div class="persona-item">"Agents could run wild" → <strong style="color:var(--red)">Blast Radius</strong></div>
+          <div class="persona-item">"We have no visibility" → <strong style="color:var(--red)">Governance Gap</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="closing-footer">
+    <div class="closing-footer-left">
+      <span class="logo-pill" style="font-size:11px;">OutSystems</span>
+      <span class="roi-pill">171% avg ROI for agentic deployments</span>
+      <span style="font-size:13px; color:var(--text-dim);">Let's talk about your specific gaps.</span>
+    </div>
+    <div class="closing-discovery">"Which gap — context, blast radius, or governance — is keeping you from deploying agents today?"</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     CHEAT SHEET 1a — QUESTIONS BY CONCEPT (1/2)
+     Concepts: Orchestration, Governance, MCP
+     ════════════════════════════════════════════ -->
+<div class="slide cheat-sheet" id="slide-8">
+  <div class="ae-banner">
+    <div class="ae-banner-title">AE Reference — Questions You'll Get (Part 1 of 2)</div>
+    <div class="ae-banner-warning">NOT FOR PRESENTATION</div>
+  </div>
+  <div class="cheat-body">
+    <div class="cheat-page-title">Customer Questions by Concept — Concepts 1, 2, 3</div>
+    <div class="cheat-two-col">
+      <div>
+        <!-- Concept 1: Orchestration -->
+        <div class="cheat-section">
+          <div class="cheat-concept-header">Concept 1: Orchestration</div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">If I have multiple AI tools, do they know about each other? What happens when two give conflicting instructions?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">Orchestration means you have specialists, not generalists. A customer service agent handles support, a pricing agent handles quotes, a fulfillment agent handles orders. The orchestrator routes each task to the right specialist and makes sure their answers align. No conflicts, no duplication. Think of it as a smart dispatcher, not a group chat.</div>
+          </div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">What's the difference between orchestrating agents vs. just having one smart agent do everything?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">Specialists outperform generalists on hard problems. A compliance agent knows banking regulations cold. A credit agent knows risk models. You wouldn't hire one person who "sort of knows" both. Same principle. Orchestration lets you combine deep specialists — the orchestrator just connects them.</div>
+          </div>
+        </div>
+        <!-- Concept 2: Governance -->
+        <div class="cheat-section">
+          <div class="cheat-concept-header">Concept 2: Governance vs. Guardrails</div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">Who is actually responsible when an AI agent makes a mistake that costs us money?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">Accountability stays with your company — the agent is your tool, your responsibility. OutSystems gives you complete audit trails and approval gates so every decision is traceable. You can always show regulators: here's what the agent did, here's the boundary we set, here's the human who signed off.</div>
+          </div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">What's the difference between 'guardrails' (hard limits) and 'governance' (oversight)? Don't we need both?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">Yes, you need both — they're not the same. Guardrails are rules agents follow (never approve a refund over $5K). Governance is how you monitor and enforce those rules, and who can see the history. Guardrails stop bad actions. Governance proves bad actions never happened — and alerts you when they're about to.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <!-- Concept 3: MCP -->
+        <div class="cheat-section">
+          <div class="cheat-concept-header">Concept 3: Protocols / MCP</div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">How exactly do AI tools connect to our existing systems? Do we have to build custom code for each integration?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">MCP (Model Context Protocol) is like USB-C for AI — a universal connector that works with any system. Instead of custom code to connect each agent to each system, MCP lets agents ask for what they need through a standard language. OutSystems has 400+ pre-built connectors — your agent talks to Salesforce, SAP, and internal APIs on day one.</div>
+          </div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">Our CRM, ERP, and data warehouse are from different vendors. How does an agent talk to all of them?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">That's exactly the problem MCP solves. Before MCP, every tool needed a separate integration to every system — N tools × M systems = chaos. MCP is one standard. Once your systems expose an MCP server, every compatible AI tool can talk to them. 10,000+ MCP servers exist today. Your systems can be one more.</div>
+          </div>
+        </div>
+        <!-- AE Prep Note -->
+        <div style="background:#fff0f3; border:1px solid rgba(232,23,62,0.2); border-radius:8px; padding:12px 14px; margin-top:16px;">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#E8173E; margin-bottom:6px;">AE Prep Note — Pattern for All Answers</div>
+          <div style="font-size:12px; color:#1a2e40; line-height:1.5;">
+            1. <strong>What the platform does</strong> (clear benefit)<br>
+            2. <strong>Why OutSystems is different</strong> (governance, speed, or integration)<br>
+            3. <strong>One proof point</strong> (stat or example)
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     CHEAT SHEET 1b — QUESTIONS BY CONCEPT (2/2)
+     Concepts: Deployment, LLM, Evals
+     ════════════════════════════════════════════ -->
+<div class="slide cheat-sheet" id="slide-9">
+  <div class="ae-banner">
+    <div class="ae-banner-title">AE Reference — Questions You'll Get (Part 2 of 2)</div>
+    <div class="ae-banner-warning">NOT FOR PRESENTATION</div>
+  </div>
+  <div class="cheat-body">
+    <div class="cheat-page-title">Customer Questions by Concept — Concepts 4, 5, 6</div>
+    <div class="cheat-two-col">
+      <div>
+        <!-- Concept 4: Deployment -->
+        <div class="cheat-section">
+          <div class="cheat-concept-header">Concept 4: Agent Deployment</div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">How quickly can we get from 'we want an agent' to 'it's in production'?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">OutSystems deploys agents in 4 weeks, not 6 months. The biggest delay in traditional deployment is integration work — wiring agents to your existing systems. OutSystems has 400+ pre-built connectors and native agent tooling, so you skip the plumbing and go straight to the logic. You get a working agent in a month.</div>
+          </div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">Where do agents actually run? On our servers, in the cloud, on the vendor's infrastructure?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">You choose — your data center, your cloud account, or OutSystems managed cloud with full compliance (HIPAA, SOC 2). Your data never leaves your environment unless you explicitly configure it to. Sensitive data stays local; only the agent logic runs in the cloud if you want it that way.</div>
+          </div>
+        </div>
+        <!-- Concept 5: LLM -->
+        <div class="cheat-section">
+          <div class="cheat-concept-header">Concept 5: LLM in an Agent System</div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">What's the actual difference between an LLM and an AI agent? Aren't they the same thing?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">An LLM is a brain — it understands language and can reason. An agent is a body with a brain. The agent decides what to do (check the CRM, query the database, send an email), calls the right tool, and checks the result. ChatGPT answers questions. An agent executes tasks end-to-end. OutSystems provides the orchestration, memory, and integration layer that makes the LLM actually productive.</div>
+          </div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">If we swap out the LLM (OpenAI → Google → Claude), does the agent still work?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">Yes — that's by design. OutSystems separates the LLM (reasoning layer) from the agent scaffolding (memory, tools, integrations, governance). The LLM is pluggable. Swap OpenAI for Claude, nothing else changes. You're not locked into one AI vendor — you're using OutSystems as the stable layer that makes any LLM enterprise-ready.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <!-- Concept 6: Evals -->
+        <div class="cheat-section">
+          <div class="cheat-concept-header">Concept 6: Evals</div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">How do you test something that gives a different answer every time? Doesn't that break testing?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">You can't test agents like traditional software — the answer changes slightly each time. Instead, you run the agent through scenarios 10–20 times and score the quality of responses across dimensions: accuracy, safety, completeness. You set a quality bar (agent must be 95% accurate on refund decisions), run daily evals in production, and alert if quality drops. Scores replace assertions.</div>
+          </div>
+          <div class="cheat-q-block">
+            <div class="cheat-q">Can we test an agent before it goes live, or do we just have to run it and see?</div>
+            <div class="cheat-answer-label">30-Second Answer</div>
+            <div class="cheat-answer">You absolutely test before going live. You create a Golden Dataset — scenarios you've already verified with correct answers — and run the agent against all of them. If it hits your accuracy threshold, it goes live. If not, you tune and retest. OutSystems embeds this into the deployment pipeline — no surprises on day one, and no ongoing guesswork after launch.</div>
+          </div>
+        </div>
+        <!-- Stats summary -->
+        <div style="background:#fff; border:1px solid #e0e8f0; border-radius:8px; padding:12px 14px; margin-top:16px;">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#1E90D4; margin-bottom:8px;">The Stats That Move Deals</div>
+          <div style="font-size:12px; color:#1a2e40; line-height:1.8;">
+            <strong style="color:#E8173E;">72%</strong> of Global 2000 have agents in production (you're not first)<br>
+            <strong style="color:#E8173E;">81%</strong> experienced agent security incidents (governance is urgent)<br>
+            <strong style="color:#E8173E;">14.4%</strong> have full governance approval (the competitive window)<br>
+            <strong style="color:#E8173E;">171%</strong> average ROI for agentic AI deployments<br>
+            <strong style="color:#E8173E;">4 wks</strong> OutSystems vs. 6–12 months traditional deployment
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     CHEAT SHEET 2 — TOP 5 OBJECTIONS
+     ════════════════════════════════════════════ -->
+<div class="slide cheat-sheet" id="slide-10">
+  <div class="ae-banner">
+    <div class="ae-banner-title">AE Reference — Top 5 Objections &amp; How to Handle Them</div>
+    <div class="ae-banner-warning">NOT FOR PRESENTATION</div>
+  </div>
+  <div class="cheat-body">
+    <div class="cheat-page-title">Top 5 Objections</div>
+    <div class="cheat-two-col">
+      <div>
+        <div class="objection-item">
+          <div class="objection-num">Objection 1</div>
+          <div class="objection-text">"We tried AI tools and they hallucinate. Why would we trust agents?"</div>
+          <div class="objection-stat">47% of marketers hit AI inaccuracies weekly. 71% of C-suite hesitate without "hallucination-proofing."</div>
+          <div class="objection-response">Agents reduce hallucination vs. ChatGPT because they don't rely on memory alone. The agent looks at your system of record (CRM, database) and returns facts, not guesses. We also test agents daily — if accuracy drops below your threshold, we alert you. You see every decision the agent made, including what data it used. Transparency + fact-checking beats pure language models.</div>
+        </div>
+
+        <div class="objection-item">
+          <div class="objection-num">Objection 2</div>
+          <div class="objection-text">"This sounds like we're giving up control. Agents are supposed to be autonomous."</div>
+          <div class="objection-stat">Only 14.4% of deployed agents have full security/governance approval. 82% of executives think they're covered — they're not.</div>
+          <div class="objection-response">Autonomous doesn't mean unsupervised. You define guardrails (agent can approve refunds up to $5K, not $50K), and the agent operates within those boundaries. For high-stakes decisions, the agent flags for human review. You have a kill switch — pause or disable any agent in seconds. OutSystems lets you see every action in real-time and adjust boundaries without redeploying.</div>
+        </div>
+
+        <div class="objection-item">
+          <div class="objection-num">Objection 3</div>
+          <div class="objection-text">"Our systems are a mess. This is a custom integration nightmare."</div>
+          <div class="objection-stat">46% cite integration as the primary obstacle. 88% of enterprises have legacy systems from 3+ vendors.</div>
+          <div class="objection-response">OutSystems has 400+ pre-built connectors to SAP, Salesforce, databases, APIs — everything. You configure, not customize. If we don't have a connector for your system, we build it in 2–3 days, not 3 months. You're not locked in — agents use standard protocols (MCP). Most customers go live in 4 weeks, not 6 months.</div>
+        </div>
+      </div>
+      <div>
+        <div class="objection-item">
+          <div class="objection-num">Objection 4</div>
+          <div class="objection-text">"What's the cost model? This sounds expensive. And what if agents don't work?"</div>
+          <div class="objection-stat">Documented ROI: 171% average. Customer service agents deliver 3.5×–8× ROI per dollar invested.</div>
+          <div class="objection-response">OutSystems pricing is transparent and predictable: per-agent, per-month. No per-call costs, no token surprises. If an agent isn't delivering value, you pause it — no commitment. Most customer service agents deliver 3–8× ROI in the first year. We can show you the math for your specific use case.</div>
+        </div>
+
+        <div class="objection-item">
+          <div class="objection-num">Objection 5</div>
+          <div class="objection-text">"This is too new. Everyone's still figuring this out. Why would we be first?"</div>
+          <div class="objection-stat">72% of Global 2000 have agents in production (Q1 2026). 40% of enterprise apps will have agents by end of 2026.</div>
+          <div class="objection-response">72% of Global 2000 companies have agents in production right now. It's not new anymore. The ones winning aren't the earliest movers — they're the ones who deploy with governance built in, not bolted on. OutSystems customers are live in production across insurance, financial services, and manufacturing. You're not first; you're joining proven infrastructure.</div>
+        </div>
+
+        <!-- AE conversation flow -->
+        <div style="background:#fff; border:1px solid #e0e8f0; border-radius:8px; padding:12px 14px; margin-top:4px;">
+          <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#1a2e40; margin-bottom:8px;">AE Conversation Pattern</div>
+          <div style="font-size:12px; color:#2a4a66; line-height:1.7;">
+            If they say <strong>"too risky"</strong> → they're asking <em>who's liable?</em><br>
+            If they say <strong>"too complex"</strong> → they're asking <em>will it work with our systems?</em><br>
+            If they say <strong>"we tried AI before"</strong> → they're asking <em>what makes this different?</em><br>
+            <br>
+            <strong>Always close with control:</strong> "You decide where it runs, what it can do, and when to turn it off. You're in control; we handle the orchestration."
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     CHEAT SHEET 3 — HARD QUESTIONS (CONFIDENCE GAPS)
+     ════════════════════════════════════════════ -->
+<div class="slide cheat-sheet" id="slide-11">
+  <div class="ae-banner">
+    <div class="ae-banner-title">AE Reference — Hard Questions: What to Say When You're Stumped</div>
+    <div class="ae-banner-warning">NOT FOR PRESENTATION</div>
+  </div>
+  <div class="cheat-body">
+    <div class="cheat-page-title">3 Hardest Questions — Honest Answers</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px;">
+
+      <div class="gap-item">
+        <div class="gap-num">Confidence Gap 1</div>
+        <div class="gap-q">"What happens when the agent makes a decision that costs us money, but was technically 'within spec'?"</div>
+        <div class="gap-answer-label">Honest Answer</div>
+        <div class="gap-answer">That's the difference between operational and compliance risk. Operational risk — agent made a mistake within its guardrails — that's your loss, same as when a human does the work. Compliance risk — agent violated a law — you're protected because you have the audit trail showing the boundary was set and followed.<br><br>
+        For operational losses within guardrails: OutSystems lets you build multi-dimensional guardrails — not just dollar amounts, but context checks: claim type, medical history, previous refund count. The risk goes down when "within spec" means a rule chain, not a single threshold.</div>
+        <div class="gap-pattern">
+          <strong>Pattern:</strong> Distinguish operational vs. compliance risk → show how sophisticated guardrails reduce operational risk → pivot to "let's design those guardrails together for your use case"<br>
+          <strong>Trap to avoid:</strong> Don't say "we'll cover agent errors."
+        </div>
+      </div>
+
+      <div class="gap-item">
+        <div class="gap-num">Confidence Gap 2</div>
+        <div class="gap-q">"If an agent starts taking actions we didn't intend, how fast can we stop it? What damage can it do?"</div>
+        <div class="gap-answer-label">Honest Answer</div>
+        <div class="gap-answer"><strong>Kill switch:</strong> &lt;10 seconds to disable any agent in the console. No restart, no deployment. The agent stops taking new requests immediately.<br><br>
+        <strong>Real blast radius depends on design:</strong> The agent's damage is bounded by what you gave it access to. Read-only agents can't break things, only slow things down. Payment-connected agents need approval gates above a threshold — not just guardrails, but human sign-off.<br><br>
+        <strong>Best practice:</strong> High-impact actions (payments, data deletes) require human approval gates. Agent drafts, human approves. Guardrails say "you can do this." Approval gates say "someone has to sign off first."</div>
+        <div class="gap-pattern">
+          <strong>Pattern:</strong> Give the concrete timing (10s) → explain access design bounds damage → introduce approval gates → move to "let's map your use case to access boundaries"<br>
+          <strong>Trap to avoid:</strong> Don't say "agents never go rogue."
+        </div>
+      </div>
+
+      <div class="gap-item">
+        <div class="gap-num">Confidence Gap 3</div>
+        <div class="gap-q">"How do you evaluate whether an agent is working well enough to go into production? What does 'good enough' look like?"</div>
+        <div class="gap-answer-label">Honest Answer</div>
+        <div class="gap-answer">The real answer: it depends on the cost of being wrong.<br><br>
+        <strong>Low risk</strong> (ticket triage — human sees the ticket anyway): 90% accuracy is fine.<br>
+        <strong>Medium risk</strong> (refunds up to $5K): 96%+ accuracy — 4% error rate compounds fast.<br>
+        <strong>High risk</strong> (payment approvals): 99%+ or use approval gates.<br><br>
+        <strong>How to measure readiness:</strong> (1) Baseline test on 100 historical scenarios you've verified. (2) You set the accuracy bar. (3) Once live, re-evaluate daily. (4) Alert if quality drops below threshold. (5) Misclassifications feed back into the evaluation — it gets better over time.</div>
+        <div class="gap-pattern">
+          <strong>Pattern:</strong> Tie accuracy threshold to cost of error → give the concrete methodology (test, threshold, monitor, feedback) → give a recommendation for their specific scenario<br>
+          <strong>Trap to avoid:</strong> Don't say "99% accurate" without context — it's meaningless.
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top:16px; background:#fff; border:1px solid #e0e8f0; border-radius:8px; padding:12px 16px;">
+      <div style="font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:#1a2e40; margin-bottom:8px;">The Meta-Pattern — Works for All Three (and Variants)</div>
+      <div style="font-size:12px; color:#2a4a66; line-height:1.6; display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px;">
+        <div><strong>1. Acknowledge the concern is real</strong><br>Don't be defensive. They're asking good questions.</div>
+        <div><strong>2. Reframe as a design problem</strong><br>Not "will this work?" but "how should we build this?"</div>
+        <div><strong>3. Give the honest framework + propose next step</strong><br>Collaborative design conversation builds more trust than any "yes we can."</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- .slide-viewport -->
+</div><!-- #deck -->
+
+<script>
+(function() {
+  const TOTAL_PAGES = 11;
+  const PRESENTATION_SLIDES = 7;
+  let current = 1;
+
+  const counter = document.getElementById('slide-counter');
+  const fill = document.getElementById('progress-fill');
+
+  function updateCounter(n) {
+    if (n <= PRESENTATION_SLIDES) {
+      counter.textContent = n + ' / ' + PRESENTATION_SLIDES;
+      counter.style.color = '#5A7A94';
+    } else {
+      const refNum = n - PRESENTATION_SLIDES;
+      const refTotal = TOTAL_PAGES - PRESENTATION_SLIDES;
+      counter.textContent = 'AE Ref ' + refNum + ' / ' + refTotal;
+      counter.style.color = '#1E90D4';
+    }
+    // Progress bar covers the full 11 pages
+    fill.style.width = ((n / TOTAL_PAGES) * 100) + '%';
+  }
+
+  function showSlide(n) {
+    if (n < 1) n = 1;
+    if (n > TOTAL_PAGES) n = TOTAL_PAGES;
+
+    document.getElementById('slide-' + current).classList.remove('active');
+    current = n;
+    document.getElementById('slide-' + current).classList.add('active');
+    updateCounter(current);
+  }
+
+  document.getElementById('nav-prev').addEventListener('click', function() {
+    showSlide(current - 1);
+  });
+  document.getElementById('nav-next').addEventListener('click', function() {
+    showSlide(current + 1);
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      showSlide(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      showSlide(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      showSlide(1);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      showSlide(TOTAL_PAGES);
+    }
+  });
+
+  let touchStartX = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 50) {
+      showSlide(dx < 0 ? current + 1 : current - 1);
+    }
+  }, { passive: true });
+
+  // Initialize
+  updateCounter(1);
+})();
+</script>
+</body>
+</html>

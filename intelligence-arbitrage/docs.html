@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Intelligence Arbitrage — Documentation</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #232733;
+    --border: #2e3345;
+    --text: #e4e6ef;
+    --text-dim: #8b8fa3;
+    --accent: #6c8cff;
+    --accent2: #a78bfa;
+    --positive: #34d399;
+    --negative: #f87171;
+    --warning: #fbbf24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    align-items: center;
+    font-size: 0.875rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  nav a {
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+  nav a:hover { color: var(--text); }
+  nav a.active { color: var(--accent); }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+  }
+
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header .subtitle {
+    font-size: 1rem;
+    color: var(--text-dim);
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .toc h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+
+  .toc ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.35rem 2rem;
+  }
+
+  @media (max-width: 640px) {
+    .toc ol { grid-template-columns: 1fr; }
+  }
+
+  .toc ol li a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .toc ol li a:hover { text-decoration: underline; }
+
+  section {
+    margin-bottom: 3.5rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    padding-top: 1rem;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.6rem;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.75rem 0 0.75rem;
+    color: var(--text);
+  }
+
+  h4 {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 1.25rem 0 0.5rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.8rem;
+  }
+
+  p {
+    margin-bottom: 1rem;
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+
+  ul, ol {
+    margin: 0.5rem 0 1rem 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  li {
+    margin-bottom: 0.4rem;
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .callout {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 0.9rem 1.25rem;
+    margin: 1.25rem 0;
+    font-size: 0.9rem;
+  }
+  .callout.positive { border-left-color: var(--positive); }
+  .callout.negative { border-left-color: var(--negative); }
+  .callout.warning  { border-left-color: var(--warning); }
+  .callout strong { color: var(--text); }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+  }
+
+  .stat-card .num {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+
+  .stat-card .lbl {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 0.3rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin: 1rem 0 1.5rem;
+  }
+
+  th, td {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  th {
+    background: var(--surface2);
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  td { background: var(--surface); }
+
+  .tbl-wrap { overflow-x: auto; }
+
+  .tag-pos { color: var(--positive); font-weight: 600; }
+  .tag-neg { color: var(--negative); font-weight: 600; }
+  .tag-acc { color: var(--accent); font-weight: 600; }
+
+  .page-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+  }
+
+  .page-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .page-link:hover {
+    background: var(--surface2);
+    border-color: var(--accent);
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    margin-top: 3rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span style="color:#6c8cff;font-weight:600;">Intelligence Arbitrage</span>
+  <a href="index.html">Dashboard</a>
+  <a href="scatterplot.html">Scatterplot</a>
+  <a href="calculator.html">Calculator</a>
+  <a href="docs.html" class="active">Documentation</a>
+</nav>
+
+<div class="container">
+
+<header>
+  <h1>Documentation</h1>
+  <p class="subtitle">Full research write-up — hypothesis, methodology, results across 5 experimental phases, and key findings.</p>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#overview">Project Overview</a></li>
+    <li><a href="#hypothesis">Hypothesis</a></li>
+    <li><a href="#key-findings">Key Findings</a></li>
+    <li><a href="#setup">Experimental Setup</a></li>
+    <li><a href="#phase1">Phase 1: Baseline vs Optimized</a></li>
+    <li><a href="#phase2">Phase 2: Variance Analysis</a></li>
+    <li><a href="#phase3">Phase 3: Demo Curve Experiment</a></li>
+    <li><a href="#phase4">Phase 4: Reasoning Model Baselines</a></li>
+    <li><a href="#phase5">Phase 5: Tipping Point</a></li>
+    <li><a href="#methodology">Methodology &amp; Limitations</a></li>
+    <li><a href="#tech-stack">Technical Stack</a></li>
+    <li><a href="#interactive">Interactive Dashboards</a></li>
+  </ol>
+</nav>
+
+<!-- ── Overview ───────────────────────────────────────────────────── -->
+<section id="overview">
+  <h2>Project Overview</h2>
+  <p>Intelligence Arbitrage is a systematic experiment testing whether small, locally-running language models (2–14B parameters), when optimized with DSPy's MIPROv2 prompt optimizer, can match the performance of frontier API models (GPT-4o, GPT-5.2).</p>
+  <p>The core idea: frontier models are priced uniformly across all tasks, but many production tasks don't require frontier intelligence. If optimization can close the gap on specific tasks, teams can route work to cheap local models and pay frontier prices only where they're genuinely necessary.</p>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="num">175</div>
+      <div class="lbl">Evaluation runs</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">8</div>
+      <div class="lbl">Models tested</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">9</div>
+      <div class="lbl">Task domains</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">5</div>
+      <div class="lbl">Experiment phases</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Hypothesis ─────────────────────────────────────────────────── -->
+<section id="hypothesis">
+  <h2>Hypothesis</h2>
+  <p>DSPy's optimization pipeline (teacher bootstrapping + MIPROv2) can close the performance gap between local open-weight models (3B–14B parameters) and frontier API models (GPT-4o, GPT-5.2) on structured NLP tasks.</p>
+  <p>The "arbitrage" framing: if a $0/eval local model can match a $0.01+/eval API model on a specific task after optimization, you capture the accuracy without paying the inference cost. The larger the performance gap that optimization closes, the larger the arbitrage opportunity.</p>
+</section>
+
+<!-- ── Key Findings ───────────────────────────────────────────────── -->
+<section id="key-findings">
+  <h2>Key Findings</h2>
+
+  <div class="callout positive">
+    <strong>Intelligence arbitrage is real.</strong> Optimized local models (3–14B, $0/eval) match or exceed GPT-5.2 baseline on 5 of 9 tasks: extraction (+40pp), QA (+8pp), synthesis (+7pp), RAG (+2pp), and code (tied).
+  </div>
+
+  <ol>
+    <li><strong>Optimization is a force multiplier for weaker models.</strong> qwen2.5:7b gained +14.2pp average (Phase 1, n=50), gpt-4o +7.9pp. The smaller the model, the more prompt optimization helps.</li>
+    <li><strong>14 rank inversions.</strong> After optimization, local models beat API models in 14 of 36 possible matchups. The most dramatic: mistral classification (54pp swing past gpt-4o).</li>
+    <li><strong>MIPROv2's all-or-nothing demo selection is suboptimal.</strong> It always chose 0 or 5 demos, never intermediate. Phase 3 proved phi4 peaks at n=1–2 on most tasks. A granular strategy could recover 2–8pp.</li>
+    <li><strong>Two failure modes.</strong> Instruction damage (optimized instructions hurt: phi4 rag −8pp) and demo interference (too many examples: phi4 analysis inverted-U peaking at n=2). These are independent and can compound.</li>
+    <li><strong>Optimization response is task-specific.</strong> Tasks explain 2× more variance than models (ratio 0.50). Code always 0pp, math always big gains — regardless of model.</li>
+    <li><strong>Demo count optima are model-specific.</strong> On math, llama3.2 needs all 5 demos (monotonic), phi4 gets +20pp from demo #1 alone. Same task, different optimal strategy.</li>
+    <li><strong>Extra compute per inference doesn't help (Phase 6a).</strong> Best-of-3, Majority Class Confidence, and Iterative Refinement showed no statistically significant improvement over vanilla CoT (all McNemar's p > 0.05, n=200).</li>
+    <li><strong>Two confirmed significant findings (Bonferroni-corrected, n=200).</strong> Mistral + MIPROv2 on Agentic: +13.5pp (p&lt;0.0001). GPT-5.2 + MIPROv2 on Synthesis: +12.0pp (p&lt;0.0001). All other unified experiment results were within noise.</li>
+  </ol>
+
+  <h3>Optimization Lift by Model (Phase 1)</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Params</th><th>Avg Baseline</th><th>Avg Optimized</th><th>Avg Delta</th><th>Tasks Improved</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>qwen2.5:7b</td><td>7B</td><td>51.7%</td><td>65.9%</td><td class="tag-pos">+14.2pp</td><td>8/9</td></tr>
+        <tr><td>mistral</td><td>7B</td><td>42.1%</td><td>55.7%</td><td class="tag-pos">+13.6pp</td><td>6/9</td></tr>
+        <tr><td>llama3.2</td><td>3B</td><td>49.7%</td><td>60.2%</td><td class="tag-pos">+10.5pp</td><td>7/9</td></tr>
+        <tr><td>gpt-5.2</td><td>API</td><td>68.0%</td><td>77.1%</td><td class="tag-pos">+9.1pp</td><td>5/9</td></tr>
+        <tr><td>phi4</td><td>14B</td><td>56.1%</td><td>65.0%</td><td class="tag-pos">+8.8pp</td><td>5/9</td></tr>
+        <tr><td>gpt-4o</td><td>API</td><td>63.3%</td><td>71.2%</td><td class="tag-pos">+7.9pp</td><td>5/9</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Intelligence Arbitrage Scoreboard</h3>
+  <p>Local optimized vs GPT-5.2 baseline:</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Task</th><th>GPT-5.2 Baseline</th><th>Best Local Optimized</th><th>Verdict</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>extraction</td><td>44%</td><td>phi4: <strong>84%</strong> (+40pp)</td><td class="tag-pos">Massive</td></tr>
+        <tr><td>qa</td><td>22%</td><td>phi4: <strong>30%</strong> (+8pp)</td><td class="tag-pos">Strong</td></tr>
+        <tr><td>synthesis</td><td>40%</td><td>mistral: <strong>47%</strong> (+7pp)</td><td class="tag-pos">Strong</td></tr>
+        <tr><td>rag</td><td>88%</td><td>llama3.2: <strong>90%</strong> (+2pp)</td><td class="tag-pos">Matched</td></tr>
+        <tr><td>code</td><td>90%</td><td>phi4: <strong>90%</strong> (tied)</td><td class="tag-pos">Matched</td></tr>
+        <tr><td>agentic</td><td>86%</td><td>mistral: <strong>84%</strong> (−2pp)</td><td>Near-match</td></tr>
+        <tr><td>analysis</td><td>88%</td><td>qwen2.5: <strong>84%</strong> (−4pp)</td><td>Close</td></tr>
+        <tr><td>math</td><td>90%</td><td>phi4: <strong>84%</strong> (−6pp)</td><td class="tag-neg">Gap remains</td></tr>
+        <tr><td>classification</td><td>64%</td><td>mistral: <strong>54%</strong> (−10pp)</td><td class="tag-neg">Gap remains</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Experimental Setup ─────────────────────────────────────────── -->
+<section id="setup">
+  <h2>Experimental Setup</h2>
+  <ul>
+    <li><strong>9 task categories:</strong> agentic (StrategyQA), analysis (BoolQ), classification (Banking77), code (HumanEval), extraction (CoNLL-2003), math (GSM8K), QA (HotPotQA), RAG (SQuAD), synthesis (XSum)</li>
+    <li><strong>8 models across phases:</strong> Local (Phase 1): llama3.2 (3B), mistral (7B), qwen2.5:7b (7B), phi4 (14B). API (Phase 1): gpt-4o, gpt-5.2. Reasoning (Phase 4): qwen3:4b (4B), deepseek-r1:7b (7B).</li>
+    <li><strong>Optimizer:</strong> MIPROv2 with 3 seeds (10, 20, 30), best-of-3 selected by dev score. GPT-4o as teacher model.</li>
+    <li><strong>Evaluation:</strong> 50 examples per task (Phase 1), 200 examples (Unified experiment). Temperature=0, separate train/eval splits verified.</li>
+    <li><strong>Total evaluations:</strong> 108 (Phase 1) + 42 (Phase 3) + 17 (Phase 4) + 8 (Phase 5) = <strong>175 runs</strong></li>
+  </ul>
+
+  <h3>Task Domains</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Domain</th><th>Dataset</th><th>Metric</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Classification</td><td>Banking77</td><td>Accuracy</td></tr>
+        <tr><td>Math</td><td>GSM8K</td><td>Exact Match</td></tr>
+        <tr><td>QA</td><td>HotPotQA</td><td>Exact Match</td></tr>
+        <tr><td>Extraction</td><td>CoNLL-2003</td><td>F1 Score</td></tr>
+        <tr><td>Analysis</td><td>BoolQ</td><td>Accuracy</td></tr>
+        <tr><td>Synthesis</td><td>XSum</td><td>F1 Score (w/ copy penalty)</td></tr>
+        <tr><td>Agentic</td><td>StrategyQA</td><td>Accuracy</td></tr>
+        <tr><td>RAG</td><td>Custom (SQuAD)</td><td>Faithfulness</td></tr>
+        <tr><td>Code</td><td>MBPP → HumanEval</td><td>Pass@1 (cross-dataset)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Phase 1 ─────────────────────────────────────────────────────── -->
+<section id="phase1">
+  <h2>Phase 1: Baseline vs Optimized (6 Models × 9 Tasks)</h2>
+  <p>MIPROv2 optimization applied to 6 models across all 9 task domains. Each condition evaluated on n=50 examples.</p>
+
+  <h3>Optimization Delta Matrix</h3>
+  <p>Percentage-point change from optimization (positive = improved). Large positives (math, extraction, QA) represent genuine gains; deltas ≤±4pp are within the noise floor at n=50.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Task</th><th>llama3.2</th><th>mistral</th><th>phi4</th><th>qwen2.5:7b</th><th>gpt-4o</th><th>gpt-5.2</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>agentic</td><td class="tag-pos">+12</td><td class="tag-pos">+28</td><td class="tag-neg">−8</td><td class="tag-pos">+6</td><td class="tag-pos">+4</td><td class="tag-neg">−4</td></tr>
+        <tr><td>analysis</td><td class="tag-pos">+10</td><td class="tag-pos">+5</td><td class="tag-neg">−4</td><td class="tag-pos">+6</td><td class="tag-pos">+11</td><td>0</td></tr>
+        <tr><td>classification</td><td class="tag-pos">+3</td><td class="tag-pos">+44</td><td class="tag-neg">−2</td><td class="tag-pos">+20</td><td class="tag-neg">−10</td><td class="tag-neg">−2</td></tr>
+        <tr><td>code</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="tag-neg">−2</td></tr>
+        <tr><td>extraction</td><td class="tag-pos">+16</td><td class="tag-neg">−2</td><td class="tag-pos">+32</td><td class="tag-pos">+42</td><td class="tag-pos">+28</td><td class="tag-pos">+50</td></tr>
+        <tr><td>math</td><td class="tag-pos">+26</td><td class="tag-pos">+30</td><td class="tag-pos">+36</td><td class="tag-pos">+36</td><td class="tag-pos">+28</td><td class="tag-pos">+8</td></tr>
+        <tr><td>qa</td><td class="tag-pos">+20</td><td class="tag-pos">+18</td><td class="tag-pos">+22</td><td class="tag-pos">+12</td><td class="tag-pos">+20</td><td class="tag-pos">+20</td></tr>
+        <tr><td>rag</td><td class="tag-pos">+8</td><td class="tag-neg">−3</td><td class="tag-pos">+2</td><td class="tag-pos">+6</td><td class="tag-neg">−2</td><td class="tag-pos">+4</td></tr>
+        <tr><td>synthesis</td><td>−0.3</td><td class="tag-pos">+2.4</td><td class="tag-pos">+1.4</td><td>+0.1</td><td class="tag-neg">−7.6</td><td class="tag-pos">+8.3</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warning">
+    <strong>Statistical note:</strong> At n=50, standard error ≈ 7pp. Deltas of ±4pp or smaller are not statistically distinguishable from zero. Only large deltas (≥10pp) should be treated as directionally reliable.
+  </div>
+
+  <h3>Rank Inversions</h3>
+  <p>14 cases where an optimized local model outperformed an optimized API model. Most dramatic examples:</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Task</th><th>Local (optimized)</th><th>API (optimized)</th><th>Total swing from baseline</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>classification</td><td>mistral <strong>54%</strong></td><td>gpt-4o <strong>46%</strong></td><td class="tag-pos">54pp swing (was 46pp behind)</td></tr>
+        <tr><td>agentic</td><td>mistral <strong>84%</strong></td><td>gpt-5.2 <strong>82%</strong></td><td class="tag-pos">32pp swing (was 30pp behind)</td></tr>
+        <tr><td>code</td><td>phi4 <strong>90%</strong></td><td>gpt-4o <strong>76%</strong></td><td class="tag-pos">28pp swing (was already 14pp ahead)</td></tr>
+        <tr><td>extraction</td><td>phi4 <strong>84%</strong></td><td>gpt-4o <strong>74%</strong></td><td class="tag-pos">14pp swing</td></tr>
+        <tr><td>synthesis</td><td>all 4 locals</td><td>gpt-4o <strong>35.7%</strong></td><td class="tag-pos">gpt-4o regressed −7.6pp, all locals beat it</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Phase 2 ─────────────────────────────────────────────────────── -->
+<section id="phase2">
+  <h2>Phase 2: Variance Analysis — Task-Specific or Model-Specific?</h2>
+
+  <div class="callout">
+    <strong>Result:</strong> Tasks determine 2× more variance than models. Within-task variance across models (102.5) is half within-model variance across tasks (205.2). Variance ratio = 0.50.
+  </div>
+
+  <p>This means the <em>task type</em> predicts whether optimization will help more reliably than the <em>model choice</em>. Code always shows 0pp delta. Math always shows big gains. These patterns hold regardless of which model you use.</p>
+
+  <h3>Task Consistency Tiers</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Tier</th><th>Tasks</th><th>Cross-model std</th><th>Interpretation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Task-driven</td><td>code (0.7), qa (3.2), rag (4.3)</td><td>Low</td><td>All models respond similarly</td></tr>
+        <tr><td>Weakly task-driven</td><td>synthesis (4.8), analysis (5.0), math (9.8)</td><td>Medium</td><td>Some model-dependent variation</td></tr>
+        <tr><td>Model-dependent</td><td>classification (18.2), extraction (17.0), agentic (12.8)</td><td>High</td><td>Response depends heavily on the model</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>MIPROv2 also showed an all-or-nothing demo count pattern: 30 programs used 5 demos, 24 used 0 demos. No intermediate counts were ever chosen — suggesting MIPROv2 uses a binary heuristic rather than fine-grained demo selection.</p>
+</section>
+
+<!-- ── Phase 3 ─────────────────────────────────────────────────────── -->
+<section id="phase3">
+  <h2>Phase 3: Demo Curve Experiment</h2>
+  <p>For 6 (model, task) pairs where Phase 1 showed negative or near-zero deltas, we progressively evaluated performance at n=0, 1, 2, 3, 4, 5 demonstrations — decomposing optimization into instruction effect and demo effect.</p>
+
+  <h3>Key Decomposition Results</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Model</th><th>Task</th><th>Instruction Effect</th><th>Demo Effect</th><th>Diagnosis</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>phi4</td><td>analysis</td><td class="tag-neg">−4pp (hurt)</td><td class="tag-neg">−2pp (hurt)</td><td>Both hurt — double penalty</td></tr>
+        <tr><td>phi4</td><td>rag</td><td class="tag-neg">−8pp (hurt)</td><td class="tag-pos">+8pp (helped)</td><td>Instructions damaged, demos compensated</td></tr>
+        <tr><td>phi4</td><td>math</td><td class="tag-pos">+4pp (helped)</td><td class="tag-pos">+30pp (helped)</td><td>Both helped</td></tr>
+        <tr><td>llama3.2</td><td>math</td><td class="tag-pos">+6pp (helped)</td><td class="tag-pos">+26pp (helped)</td><td>Both helped, monotonic</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout negative">
+    <strong>Two distinct failure modes identified:</strong><br>
+    (1) <strong>Instruction damage</strong> — optimized instructions confuse the model (phi4 rag: −8pp from instructions alone).<br>
+    (2) <strong>Demo interference</strong> — too many examples degrade performance (phi4 analysis: peaks at n=2, falls to 76% at n=5).
+  </div>
+
+  <p>Demo count optima are also model-specific: on math, llama3.2 shows monotonic improvement through all 5 demos, while phi4 gets +20pp from demo #1 alone and shows diminishing returns after that.</p>
+</section>
+
+<!-- ── Phase 4 ─────────────────────────────────────────────────────── -->
+<section id="phase4">
+  <h2>Phase 4: Reasoning Model Baselines</h2>
+  <p>Two reasoning models — qwen3:4b and deepseek-r1:7b — evaluated as unoptimized baselines across all 9 tasks.</p>
+
+  <h3>Complementary Profiles</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Strength area</th><th>qwen3:4b</th><th>deepseek-r1:7b</th><th>Winner</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Math</td><td>50%</td><td>32%</td><td class="tag-pos">qwen3:4b (+18pp)</td></tr>
+        <tr><td>RAG</td><td>88%</td><td>74%</td><td class="tag-pos">qwen3:4b (+14pp)</td></tr>
+        <tr><td>Classification</td><td>14%</td><td>64%</td><td class="tag-pos">deepseek-r1:7b (+50pp)</td></tr>
+        <tr><td>Extraction</td><td>20%</td><td>66%</td><td class="tag-pos">deepseek-r1:7b (+46pp)</td></tr>
+        <tr><td>Analysis</td><td>68%</td><td>82%</td><td class="tag-pos">deepseek-r1:7b (+14pp)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>deepseek-r1:7b's classification score (64%) matches GPT-5.2's baseline without any optimization. However, its per-example latency is 13–18 seconds vs qwen3:4b's ~95ms — a critical production tradeoff.</p>
+</section>
+
+<!-- ── Phase 5 ─────────────────────────────────────────────────────── -->
+<section id="phase5">
+  <h2>Phase 5: Optimization Tipping Point</h2>
+  <p>Tests: at what number of labeled examples does optimization start working? Uses BootstrapFewShotWithRandomSearch on qwen3:4b with GPT-4o as teacher.</p>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Task</th><th>Baseline</th><th>n=0</th><th>n=1</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>math</td><td>50%</td><td>50%</td><td class="tag-pos">64% (+14pp)</td><td>Tipping point at n=1</td></tr>
+        <tr><td>classification</td><td>34%</td><td>34%</td><td>34%</td><td class="tag-neg">Resists optimization entirely</td></tr>
+        <tr><td>qa</td><td>12%</td><td>12%</td><td>10%</td><td class="tag-neg">Optimization degraded (program failed)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>These three tasks represent the three possible outcomes of optimization: <strong>responsive</strong> (math jumps +14pp from a single example), <strong>resistant</strong> (classification: 3.7 hours, zero gain), and <strong>broken</strong> (QA program failed to compile at n=0 and n=1).</p>
+</section>
+
+<!-- ── Methodology ─────────────────────────────────────────────────── -->
+<section id="methodology">
+  <h2>Methodology &amp; Limitations</h2>
+
+  <h3>Optimization Protocol</h3>
+  <ul>
+    <li>MIPROv2 with GPT-4o as teacher model</li>
+    <li>Three seeds (10, 20, 30) run independently; best-of-3 by dev score selected</li>
+    <li>Each optimized program contains rewritten task instructions + 0 or 5 curated demonstrations</li>
+    <li>Binary demo count is MIPROv2's decision, not experimenter-chosen</li>
+  </ul>
+
+  <h3>Statistical Limitations</h3>
+  <div class="callout negative">
+    <strong>Phase 1 noise floor (n=50):</strong> Standard error ≈ 7pp. Deltas smaller than ±4pp are statistically indistinguishable from zero. Only large deltas (≥10pp) should be treated as directionally reliable. The unified experiment (n=200) cuts the noise floor to ~3.5pp.
+  </div>
+
+  <div class="callout">
+    <strong>DSPy version confound:</strong> Phase 1 results span DSPy 2.6.x (llama3.2, mistral) and DSPy 3.1.3 (phi4, qwen2.5, gpt-5.2). Baseline discrepancies of 2–4pp exist across versions and cannot be fully attributed to model differences alone.
+  </div>
+
+  <div class="callout">
+    <strong>Synthesis metric discontinuity:</strong> Phase 1 synthesis scores (40–49%) and unified experiment scores (81.5–98%) use different evaluation metrics. Direct comparison across phases is not valid for this task.
+  </div>
+
+  <h3>Two Confirmed Significant Findings (Unified Experiment, n=200)</h3>
+  <div class="callout positive">
+    <strong>★ Mistral + MIPROv2, Agentic: +13.5pp (p&lt;0.0001)</strong> — 53.0% → 66.5%. Largest confirmed gain in the study. CI: [5.3, 21.7].
+  </div>
+  <div class="callout positive">
+    <strong>★ GPT-5.2 + MIPROv2, Synthesis: +12.0pp (p&lt;0.0001)</strong> — 81.5% → 93.5%. CI: [4.4, 19.6]. Note: uses different metric than Phase 1.
+  </div>
+</section>
+
+<!-- ── Tech Stack ──────────────────────────────────────────────────── -->
+<section id="tech-stack">
+  <h2>Technical Stack</h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr><th>Component</th><th>Technology</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Optimization</td><td>DSPy (MIPROv2)</td><td>Prompt instruction + demo optimization</td></tr>
+        <tr><td>Local inference</td><td>Ollama</td><td>Llama 3.2, Qwen 2.5, Mistral, Phi-4, DeepSeek-R1, Qwen3</td></tr>
+        <tr><td>API baselines</td><td>OpenAI API</td><td>GPT-4o, GPT-5.2</td></tr>
+        <tr><td>Teacher model</td><td>GPT-4o</td><td>Generates optimized instructions and demonstrations</td></tr>
+        <tr><td>Datasets</td><td>HuggingFace Datasets</td><td>Banking77, GSM8K, HotPotQA, CoNLL-2003, BoolQ, XSum, StrategyQA, MBPP, HumanEval</td></tr>
+        <tr><td>Data analysis</td><td>Pandas</td><td>Result aggregation and analysis</td></tr>
+        <tr><td>Dashboard</td><td>Chart.js + React</td><td>Interactive visualization</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Optimization Loop</h3>
+  <ol>
+    <li><strong>Teacher Bootstrapping:</strong> GPT-4o generates high-quality few-shot examples for the target task</li>
+    <li><strong>MIPROv2:</strong> Optimizes task instructions and selects demonstrations for the student model</li>
+    <li><strong>Variance Reduction:</strong> 3 seeds (10, 20, 30); best-of-3 selected by dev set accuracy</li>
+  </ol>
+</section>
+
+<!-- ── Interactive Dashboards ──────────────────────────────────────── -->
+<section id="interactive">
+  <h2>Interactive Dashboards</h2>
+  <p>The experiment results are visualized across three interactive pages:</p>
+
+  <div class="page-links">
+    <a class="page-link" href="index.html">
+      &#9726; Dashboard — Full results, all phases, optimization delta heatmap, rank inversions
+    </a>
+    <a class="page-link" href="scatterplot.html">
+      &#9726; Scatterplot — Accuracy × cost tradeoff, arbitrage zone visualization
+    </a>
+    <a class="page-link" href="calculator.html">
+      &#9726; Calculator — ROI calculator: your volume, your models, actual cost savings
+    </a>
+  </div>
+</section>
+
+<footer>
+  Intelligence Arbitrage Experiment &mdash; 8 models &times; 9 tasks &times; 5 phases &mdash; DSPy MIPROv2 / GEPA &mdash; Feb–Mar 2026
+</footer>
+
+</div>
+</body>
+</html>

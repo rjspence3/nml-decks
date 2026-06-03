@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Objections &amp; Responses — AE Worksheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #fff;
+    color: #1a1a2e;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* ─── HEADER ─── */
+  .doc-header {
+    border-bottom: 3px solid #E8173E;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  .event-line {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #E8173E;
+    margin-bottom: 6px;
+  }
+  .doc-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1a1a2e;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .doc-subtitle {
+    font-size: 13px;
+    color: #666;
+  }
+
+  /* ─── OBJECTION BLOCK ─── */
+  .objection {
+    margin-bottom: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .obj-header {
+    background: #fafafa;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .obj-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #E8173E;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .obj-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.35;
+  }
+  .obj-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ─── SUGGESTED RESPONSE ─── */
+  .suggested-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    margin-bottom: 5px;
+  }
+  .suggested-text {
+    font-size: 12px;
+    color: #444;
+    line-height: 1.6;
+    background: #fff8f8;
+    border-left: 3px solid #E8173E;
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ─── KEY STATS ─── */
+  .key-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stat-pill {
+    font-size: 11px;
+    background: #f0f8ff;
+    border: 1px solid #c3dff7;
+    color: #1E6FAA;
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+  .stat-pill.red-pill {
+    background: #fff1f1;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+
+  /* ─── MY RESPONSE (write-in) ─── */
+  .my-response-section {
+    background: #fafafa;
+    border: 1px dashed #d1d5db;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .my-response-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #bbb;
+    margin-bottom: 8px;
+  }
+  .notes-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .notes-line {
+    height: 1px;
+    background: #e5e7eb;
+    width: 100%;
+  }
+
+  /* ─── QUICK NOTES ─── */
+  .quick-notes-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    margin-bottom: 5px;
+  }
+  .quick-notes-box {
+    background: #fafafa;
+    border: 1px dashed #d1d5db;
+    border-radius: 4px;
+    padding: 8px 12px;
+  }
+  .quick-notes-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 5px 0;
+    border-bottom: 1px dotted #e5e7eb;
+  }
+  .quick-notes-item:last-child { border-bottom: none; }
+  .qn-bullet {
+    font-size: 12px;
+    color: #E8173E;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .qn-text {
+    font-size: 12px;
+    color: #555;
+  }
+  .qn-note {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 6px;
+  }
+  .qn-note-line {
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  /* ─── FOOTER ─── */
+  .doc-footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .footer-logo {
+    background: #E8173E;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  @media print {
+    @page { margin: 0.75in; size: letter; }
+    body { font-size: 12px; }
+    .page { padding: 0; max-width: 100%; }
+    .objection { break-inside: avoid; }
+    .notes-line, .qn-note-line { background: #ccc; }
+    .doc-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      padding: 6px 40px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doc-header">
+    <div class="event-line">Q2 AMER Spotlight: Agentic Technical Lab — April 9, 2026</div>
+    <h1 class="doc-title">Objections &amp; Responses — AE Worksheet</h1>
+    <div class="doc-subtitle">Suggested responses provided · Add your own language, customer stories, and follow-up angles below each.</div>
+  </div>
+
+  <!-- OBJECTION 1 -->
+  <div class="objection">
+    <div class="obj-header">
+      <div class="obj-num">1</div>
+      <div class="obj-title">"We tried AI tools and they hallucinate. Why would we trust agents to do important work?"</div>
+    </div>
+    <div class="obj-body">
+      <div>
+        <div class="suggested-label">Suggested AE Response (30 sec)</div>
+        <div class="suggested-text">"Agents reduce hallucination vs. ChatGPT because they don't rely on memory alone. Instead of asking the agent 'did we approve this customer?', the agent looks at your system of record (your CRM, your database) and returns facts, not guesses. We also test agents daily — if accuracy drops below your threshold, we alert you. You see every decision the agent made, including what data it used. Transparency + fact-checking beats pure language models."</div>
+      </div>
+      <div>
+        <div class="suggested-label">Key Stats to Use</div>
+        <div class="key-stats">
+          <span class="stat-pill">47% of marketers encounter AI inaccuracies weekly</span>
+          <span class="stat-pill">71% of C-suite hesitate to scale without guardrails</span>
+          <span class="stat-pill">Air Canada chatbot case — customers blame you, not the AI vendor</span>
+        </div>
+      </div>
+      <div>
+        <div class="my-response-label">My Version / Customer-Specific Angle / Proof Points</div>
+        <div class="my-response-section">
+          <div class="notes-lines">
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 2 -->
+  <div class="objection">
+    <div class="obj-header">
+      <div class="obj-num">2</div>
+      <div class="obj-title">"This sounds like we're giving up control. We need to stay in charge."</div>
+    </div>
+    <div class="obj-body">
+      <div>
+        <div class="suggested-label">Suggested AE Response (30 sec)</div>
+        <div class="suggested-text">"Autonomous doesn't mean unsupervised. You define guardrails (e.g., 'agent can approve refunds up to $5K, but not $50K'), and the agent operates within those boundaries. For high-stakes decisions, the agent flags for human review. You have a kill switch — you can pause or disable any agent in seconds. OutSystems lets you see every action in real-time and adjust boundaries without redeploying. You're in control; the agent is faster."</div>
+      </div>
+      <div>
+        <div class="suggested-label">Key Stats to Use</div>
+        <div class="key-stats">
+          <span class="stat-pill red-pill">Only 14.4% of deployed agents have full governance approval</span>
+          <span class="stat-pill">67% of teams felt pressured to deploy despite security concerns</span>
+          <span class="stat-pill">Kill switch: &lt;10 seconds, no restart needed</span>
+        </div>
+      </div>
+      <div>
+        <div class="my-response-label">My Version / Customer-Specific Angle / Proof Points</div>
+        <div class="my-response-section">
+          <div class="notes-lines">
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 3 -->
+  <div class="objection">
+    <div class="obj-header">
+      <div class="obj-num">3</div>
+      <div class="obj-title">"Our systems are a mess. Isn't connecting agents a custom integration nightmare?"</div>
+    </div>
+    <div class="obj-body">
+      <div>
+        <div class="suggested-label">Suggested AE Response (30 sec)</div>
+        <div class="suggested-text">"OutSystems has 400+ pre-built connectors to SAP, Salesforce, databases, APIs, everything. You don't customize — you configure. If you have a system we don't have a connector for, we build it in 2–3 days, not 3 months. You're not locked in — agents use standard protocols (MCP), so you can move agents between platforms if needed. Most customers go live in 4 weeks, not 6 months."</div>
+      </div>
+      <div>
+        <div class="suggested-label">Key Stats to Use</div>
+        <div class="key-stats">
+          <span class="stat-pill">46% cite integration as primary obstacle to scaling agents</span>
+          <span class="stat-pill">Traditional deployment: 6–12 months (mostly integration work)</span>
+          <span class="stat-pill">400+ pre-built connectors (SAP, Salesforce, Oracle, Workday)</span>
+        </div>
+      </div>
+      <div>
+        <div class="my-response-label">My Version / Customer-Specific Angle / Proof Points</div>
+        <div class="my-response-section">
+          <div class="notes-lines">
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 4 -->
+  <div class="objection">
+    <div class="obj-header">
+      <div class="obj-num">4</div>
+      <div class="obj-title">"What's the cost model? This sounds expensive. What if agents don't work well — do we still pay?"</div>
+    </div>
+    <div class="obj-body">
+      <div>
+        <div class="suggested-label">Suggested AE Response (30 sec)</div>
+        <div class="suggested-text">"OutSystems pricing is transparent and predictable: per-agent, per-month. No per-call costs, no token surprises. If an agent isn't delivering value, you pause it — no commitment. Most customer service agents deliver 3–8x ROI in the first year (compare that against the agent cost). We can show you the math for your use case."</div>
+      </div>
+      <div>
+        <div class="suggested-label">Key Stats to Use</div>
+        <div class="key-stats">
+          <span class="stat-pill">171% average ROI on agentic AI deployments</span>
+          <span class="stat-pill">Customer service: 3.5x–8x ROI per dollar invested</span>
+          <span class="stat-pill">Per-agent, per-month — no surprise per-token costs</span>
+        </div>
+      </div>
+      <div>
+        <div class="my-response-label">My Version / ROI Calculation for This Account</div>
+        <div class="my-response-section">
+          <div class="notes-lines">
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 5 -->
+  <div class="objection">
+    <div class="obj-header">
+      <div class="obj-num">5</div>
+      <div class="obj-title">"This is too new. Everyone's still figuring out how to do this. Why would we be first?"</div>
+    </div>
+    <div class="obj-body">
+      <div>
+        <div class="suggested-label">Suggested AE Response (30 sec)</div>
+        <div class="suggested-text">"72% of Global 2000 companies have agents in production right now. It's not new anymore. And the ones winning aren't the earliest movers — they're the ones who deploy with governance built in, not bolted on. OutSystems customers are live in production across insurance, financial services, and manufacturing. You're not first; you're joining proven infrastructure."</div>
+      </div>
+      <div>
+        <div class="suggested-label">Key Stats to Use</div>
+        <div class="key-stats">
+          <span class="stat-pill">72% of Global 2000 in production (Q1 2026)</span>
+          <span class="stat-pill">40% of enterprise apps will have agents by end of 2026 (Gartner)</span>
+          <span class="stat-pill">Case studies: Insilico (35% ROI), Bradesco (17% capacity freed)</span>
+        </div>
+      </div>
+      <div>
+        <div class="my-response-label">Industry-Specific Proof Points for This Account</div>
+        <div class="my-response-section">
+          <div class="notes-lines">
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+            <div class="notes-line"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AHA STATS FOR QUICK REFERENCE -->
+  <div style="margin-top: 4px; border: 2px solid #e5e7eb; border-radius: 8px; padding: 16px 20px;">
+    <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #555; margin-bottom: 14px;">Quick Reference: The Stats That Close Deals</div>
+    <div style="display: flex; gap: 0;">
+      <div style="flex: 1; text-align: center; padding: 0 12px; border-right: 1px solid #e5e7eb;">
+        <div style="font-size: 40px; font-weight: 800; color: #1E6FAA; line-height: 1; margin-bottom: 5px;">72%</div>
+        <div style="font-size: 11px; color: #555;">of Global 2000 have agents in production now</div>
+      </div>
+      <div style="flex: 1; text-align: center; padding: 0 12px; border-right: 1px solid #e5e7eb;">
+        <div style="font-size: 40px; font-weight: 800; color: #17a85a; line-height: 1; margin-bottom: 5px;">171%</div>
+        <div style="font-size: 11px; color: #555;">average ROI on agentic AI deployments</div>
+      </div>
+      <div style="flex: 1; text-align: center; padding: 0 12px;">
+        <div style="font-size: 40px; font-weight: 800; color: #E8173E; line-height: 1; margin-bottom: 5px;">14.4%</div>
+        <div style="font-size: 11px; color: #555;">of deployed agents have full governance approval — that's your opening</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALL PREP NOTES -->
+  <div style="margin-top: 18px; border: 1px dashed #d1d5db; border-radius: 8px; padding: 14px 16px;">
+    <div style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #bbb; margin-bottom: 12px;">Pre-Call Notes (Account-Specific Prep)</div>
+    <div style="display: flex; flex-direction: column; gap: 18px;">
+      <div style="height: 1px; background: #e5e7eb;"></div>
+      <div style="height: 1px; background: #e5e7eb;"></div>
+      <div style="height: 1px; background: #e5e7eb;"></div>
+      <div style="height: 1px; background: #e5e7eb;"></div>
+      <div style="height: 1px; background: #e5e7eb;"></div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>OutSystems Confidential | Q2 AMER Spotlight</span>
+    <span class="footer-logo">OutSystems</span>
+    <span>AE Worksheet · April 9, 2026</span>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Objections &amp; Responses — OutSystems Agentic Technical Lab</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #fff;
+    color: #1a1a2e;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 40px 40px;
+  }
+
+  /* ─── HEADER ─── */
+  .doc-header {
+    border-bottom: 3px solid #E8173E;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  .event-line {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #E8173E;
+    margin-bottom: 6px;
+  }
+  .doc-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1a1a2e;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .doc-subtitle {
+    font-size: 13px;
+    color: #666;
+  }
+
+  /* ─── OBJECTION BLOCK ─── */
+  .objection {
+    margin-bottom: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .objection-header {
+    background: #fafafa;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .obj-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #E8173E;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .obj-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.35;
+  }
+  .objection-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ─── CONTEXT ROW ─── */
+  .context-row {
+    display: flex;
+    gap: 16px;
+  }
+  .context-col {
+    flex: 1;
+  }
+  .context-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 5px;
+  }
+  .fear-text {
+    font-size: 12px;
+    color: #555;
+    line-height: 1.45;
+    font-style: italic;
+  }
+  .stats-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .stats-list li {
+    font-size: 12px;
+    color: #555;
+    padding-left: 12px;
+    position: relative;
+  }
+  .stats-list li::before {
+    content: '·';
+    position: absolute;
+    left: 0;
+    color: #E8173E;
+    font-weight: 700;
+  }
+
+  /* ─── AE RESPONSE ─── */
+  .ae-response-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #E8173E;
+    margin-bottom: 5px;
+  }
+  .ae-response-text {
+    font-size: 12px;
+    color: #333;
+    line-height: 1.6;
+    background: #fff8f8;
+    border-left: 3px solid #E8173E;
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* ─── OUTSYSTEMS TIE-IN ─── */
+  .tie-in {
+    background: #f0f8ff;
+    border: 1px solid #c3dff7;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .tie-in-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1E6FAA;
+    margin-bottom: 5px;
+  }
+  .tie-in-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tie-in-item {
+    font-size: 11px;
+    color: #1E6FAA;
+    background: #fff;
+    border: 1px solid #c3dff7;
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  /* ─── AHA STATS CALLOUT ─── */
+  .aha-callout {
+    margin-top: 24px;
+    background: #f0f8ff;
+    border: 1px solid #c3dff7;
+    border-radius: 8px;
+    padding: 16px 20px;
+  }
+  .aha-callout-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1E6FAA;
+    margin-bottom: 14px;
+  }
+  .aha-stats-row {
+    display: flex;
+    gap: 0;
+  }
+  .aha-stat {
+    flex: 1;
+    text-align: center;
+    padding: 0 12px;
+    border-left: 1px solid #c3dff7;
+  }
+  .aha-stat:first-child { border-left: none; }
+  .aha-stat-number {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .aha-stat-number.blue { color: #1E6FAA; }
+  .aha-stat-number.red  { color: #E8173E; }
+  .aha-stat-number.green { color: #17a85a; }
+  .aha-stat-desc {
+    font-size: 11px;
+    color: #555;
+    line-height: 1.4;
+  }
+
+  /* ─── CONVERSATION FLOW ─── */
+  .flow-box {
+    margin-top: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .flow-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #555;
+    margin-bottom: 10px;
+  }
+  .flow-steps {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    counter-reset: flow-counter;
+  }
+  .flow-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12px;
+    color: #444;
+    counter-increment: flow-counter;
+  }
+  .flow-steps li::before {
+    content: counter(flow-counter);
+    width: 20px;
+    height: 20px;
+    background: #1a1a2e;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ─── FOOTER ─── */
+  .doc-footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .footer-logo {
+    background: #E8173E;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  @media print {
+    @page { margin: 0.7in; size: letter; }
+    body { font-size: 12px; }
+    .page { padding: 0; max-width: 100%; }
+    .objection { break-inside: avoid; }
+    .doc-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doc-header">
+    <div class="event-line">Q2 AMER Spotlight: Agentic Technical Lab — April 9, 2026</div>
+    <h1 class="doc-title">Objections &amp; Responses</h1>
+    <div class="doc-subtitle">Top 5 objections · Market context · 30-second AE answers · OutSystems tie-in</div>
+  </div>
+
+  <!-- OBJECTION 1 -->
+  <div class="objection">
+    <div class="objection-header">
+      <div class="obj-num">1</div>
+      <div class="obj-title">"We tried AI tools and they hallucinate. Why would we trust agents to do important work?"</div>
+    </div>
+    <div class="objection-body">
+      <div class="context-row">
+        <div class="context-col">
+          <div class="context-label">What they fear</div>
+          <div class="fear-text">One wrong refund, one false promise to a customer, one data error and your brand takes the hit — not the AI vendor's.</div>
+        </div>
+        <div class="context-col">
+          <div class="context-label">Market context</div>
+          <ul class="stats-list">
+            <li>47% of marketers encounter AI inaccuracies weekly</li>
+            <li>71% of C-suite hesitate to scale without "hallucination-proofing"</li>
+            <li>Air Canada paid refunds after chatbot hallucinated a policy</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="ae-response-label">30-Second AE Response</div>
+        <div class="ae-response-text">"Agents reduce hallucination vs. ChatGPT because they don't rely on memory alone. Instead of asking the agent 'did we approve this customer?', the agent looks at your system of record (your CRM, your database) and returns facts, not guesses. We also test agents daily — if accuracy drops below your threshold, we alert you. You see every decision the agent made, including what data it used. Transparency + fact-checking beats pure language models."</div>
+      </div>
+      <div class="tie-in">
+        <div class="tie-in-label">OutSystems Tie-In</div>
+        <div class="tie-in-items">
+          <span class="tie-in-item">Agents integrate with systems of record</span>
+          <span class="tie-in-item">Evals framework catches accuracy drift</span>
+          <span class="tie-in-item">Complete audit trail per decision</span>
+          <span class="tie-in-item">Governed approval gates for high-stakes actions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 2 -->
+  <div class="objection">
+    <div class="objection-header">
+      <div class="obj-num">2</div>
+      <div class="obj-title">"This sounds like we're giving up control. Aren't agents supposed to be autonomous? We need to stay in charge."</div>
+    </div>
+    <div class="objection-body">
+      <div class="context-row">
+        <div class="context-col">
+          <div class="context-label">What they fear</div>
+          <div class="fear-text">Rogue agents taking actions the company didn't approve, with no way to stop them or explain why it happened.</div>
+        </div>
+        <div class="context-col">
+          <div class="context-label">Market context</div>
+          <ul class="stats-list">
+            <li>67% of teams felt pressured to deploy despite security concerns</li>
+            <li>Only 14.4% of deployed agents have full governance approval</li>
+            <li>82% of executives believe their policies protect them (they don't)</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="ae-response-label">30-Second AE Response</div>
+        <div class="ae-response-text">"Autonomous doesn't mean unsupervised. You define guardrails (e.g., 'agent can approve refunds up to $5K, but not $50K'), and the agent operates within those boundaries. For high-stakes decisions, the agent flags for human review. You have a kill switch — you can pause or disable any agent in seconds. OutSystems lets you see every action in real-time and adjust boundaries without redeploying. You're in control; the agent is faster."</div>
+      </div>
+      <div class="tie-in">
+        <div class="tie-in-label">OutSystems Tie-In</div>
+        <div class="tie-in-items">
+          <span class="tie-in-item">User-configurable guardrails</span>
+          <span class="tie-in-item">Approval gates for high-impact actions</span>
+          <span class="tie-in-item">Real-time visibility dashboard</span>
+          <span class="tie-in-item">Full audit trail for compliance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 3 -->
+  <div class="objection">
+    <div class="objection-header">
+      <div class="obj-num">3</div>
+      <div class="obj-title">"Our systems are a mess. How do we get agents to connect to everything? Isn't that a custom integration nightmare?"</div>
+    </div>
+    <div class="objection-body">
+      <div class="context-row">
+        <div class="context-col">
+          <div class="context-label">What they fear</div>
+          <div class="fear-text">$500k integration project to connect agents to legacy ERP/CRM. Engineers consumed by connector maintenance, not innovation.</div>
+        </div>
+        <div class="context-col">
+          <div class="context-label">Market context</div>
+          <ul class="stats-list">
+            <li>46% cite integration as primary obstacle to scaling agents</li>
+            <li>Traditional deployment: 6–12 months (mostly integration)</li>
+            <li>88% of enterprises have legacy systems from 3+ vendors</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="ae-response-label">30-Second AE Response</div>
+        <div class="ae-response-text">"OutSystems has 400+ pre-built connectors to SAP, Salesforce, databases, APIs, everything. You don't customize — you configure. If you have a system we don't have a connector for, we build it in 2-3 days, not 3 months. You're not locked in — agents use standard protocols (MCP), so you can move agents between platforms if needed. Most customers go live in 4 weeks, not 6 months."</div>
+      </div>
+      <div class="tie-in">
+        <div class="tie-in-label">OutSystems Tie-In</div>
+        <div class="tie-in-items">
+          <span class="tie-in-item">400+ pre-built connectors</span>
+          <span class="tie-in-item">Low-code connector builder</span>
+          <span class="tie-in-item">Unified data model layer</span>
+          <span class="tie-in-item">MCP support (no vendor lock-in)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 4 -->
+  <div class="objection">
+    <div class="objection-header">
+      <div class="obj-num">4</div>
+      <div class="obj-title">"What's the cost model? This sounds expensive. And what if agents don't work well — do we still pay?"</div>
+    </div>
+    <div class="objection-body">
+      <div class="context-row">
+        <div class="context-col">
+          <div class="context-label">What they fear</div>
+          <div class="fear-text">OpenAI-style per-token costs that spike as you scale. Paying for agents that don't work. CFO pushback because nobody can predict the bill.</div>
+        </div>
+        <div class="context-col">
+          <div class="context-label">Market context</div>
+          <ul class="stats-list">
+            <li>Documented ROI: 171% average for agentic AI deployments</li>
+            <li>Customer service agents deliver 3.5x–8x ROI per dollar</li>
+            <li>Pricing opacity is a major obstacle in enterprise buying</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="ae-response-label">30-Second AE Response</div>
+        <div class="ae-response-text">"OutSystems pricing is transparent and predictable: per-agent, per-month. No per-call costs, no token surprises. If an agent isn't delivering value, you pause it — no commitment. Most customer service agents deliver 3–8x ROI in the first year (compare that against the agent cost). We can show you the math for your use case."</div>
+      </div>
+      <div class="tie-in">
+        <div class="tie-in-label">OutSystems Tie-In</div>
+        <div class="tie-in-items">
+          <span class="tie-in-item">Transparent per-agent pricing</span>
+          <span class="tie-in-item">Month-to-month (not multi-year)</span>
+          <span class="tie-in-item">ROI calculator per use case</span>
+          <span class="tie-in-item">Usage tracking to prove value to finance</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OBJECTION 5 -->
+  <div class="objection">
+    <div class="objection-header">
+      <div class="obj-num">5</div>
+      <div class="obj-title">"This is too new. Everyone's still figuring out how to do this. Why would we be first?"</div>
+    </div>
+    <div class="objection-body">
+      <div class="context-row">
+        <div class="context-col">
+          <div class="context-label">What they fear</div>
+          <div class="fear-text">"By the time we're ready, agents will have been reimagined." "Our competitor moved first and it blew up in their face." "We'll be the guinea pig."</div>
+        </div>
+        <div class="context-col">
+          <div class="context-label">Market context</div>
+          <ul class="stats-list">
+            <li>72% of Global 2000 have agents in production (Q1 2026)</li>
+            <li>40% of enterprise apps will have agents by end of 2026 (Gartner)</li>
+            <li>Case studies: Insilico (35% ROI), Bradesco (17% capacity freed)</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="ae-response-label">30-Second AE Response</div>
+        <div class="ae-response-text">"72% of Global 2000 companies have agents in production right now. It's not new anymore. And the ones winning aren't the earliest movers — they're the ones who deploy with governance built in, not bolted on. OutSystems customers are live in production across insurance, financial services, and manufacturing. You're not first; you're joining proven infrastructure."</div>
+      </div>
+      <div class="tie-in">
+        <div class="tie-in-label">OutSystems Tie-In</div>
+        <div class="tie-in-items">
+          <span class="tie-in-item">Documented case studies across industries</span>
+          <span class="tie-in-item">Governance framework prevents early-mover failures</span>
+          <span class="tie-in-item">72% adoption = table stakes, not a bet</span>
+          <span class="tie-in-item">Partner ecosystem (ServiceNow, Salesforce)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AHA STATS CALLOUT -->
+  <div class="aha-callout">
+    <div class="aha-callout-title">The Numbers That Move Deals</div>
+    <div class="aha-stats-row">
+      <div class="aha-stat">
+        <div class="aha-stat-number blue">72%</div>
+        <div class="aha-stat-desc">of Global 2000 companies have agents in production now — you're not first, you're catching up</div>
+      </div>
+      <div class="aha-stat">
+        <div class="aha-stat-number green">171%</div>
+        <div class="aha-stat-desc">average ROI on agentic AI deployments — up to 5–10× for customer service</div>
+      </div>
+      <div class="aha-stat">
+        <div class="aha-stat-number red">14.4%</div>
+        <div class="aha-stat-desc">of deployed agents have full governance approval — that's the competitive window OutSystems closes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERSATION FLOW -->
+  <div class="flow-box">
+    <div class="flow-title">AE Conversation Flow</div>
+    <ol class="flow-steps">
+      <li><strong>Lead with trust + facts:</strong> "Agents aren't theoretical anymore — 72% of Global 2000 have them in production."</li>
+      <li><strong>Address the real fear:</strong> "Too risky" = who's liable? · "Too complex" = will it work with our systems? · "Tried AI before" = what makes this different?</li>
+      <li><strong>Provide proof:</strong> Case studies, not PowerPoint. Name a company in their industry that did it.</li>
+      <li><strong>Close with control:</strong> "You decide where it runs, what it can do, and when to turn it off."</li>
+    </ol>
+  </div>
+
+  <div class="doc-footer">
+    <span>OutSystems Confidential — Internal Use Only</span>
+    <span class="footer-logo">OutSystems</span>
+    <span>Q2 AMER Spotlight · April 9, 2026</span>
+  </div>
+
+</div>
+</body>
+</html>

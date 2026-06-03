@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>No Mouth Labs — Decks</title>
+<meta name="description" content="Presentation decks and workshop materials from No Mouth Labs." />
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background: #0b0d10; color: #e8eaed;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8vh 24px 64px;
+  }
+  header { max-width: 760px; width: 100%; margin-bottom: 40px; }
+  h1 { font-size: clamp(28px, 5vw, 44px); margin: 0 0 8px; letter-spacing: -0.02em; }
+  .sub { color: #9aa0a6; font-size: 16px; margin: 0; }
+  .grid { display: grid; gap: 16px; width: 100%; max-width: 760px; }
+  a.card {
+    display: block; text-decoration: none; color: inherit;
+    background: #14171c; border: 1px solid #232830; border-radius: 14px;
+    padding: 22px 24px; transition: border-color .15s ease, transform .15s ease, background .15s ease;
+  }
+  a.card:hover { border-color: #3b82f6; background: #171b21; transform: translateY(-2px); }
+  .card h2 { margin: 0 0 6px; font-size: 20px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: #9aa0a6; font-size: 14px; line-height: 1.5; }
+  .tag { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em;
+         color: #7dd3fc; background: #0c2030; border: 1px solid #16374d; border-radius: 999px;
+         padding: 3px 10px; margin-bottom: 12px; }
+  footer { margin-top: 48px; color: #5f6368; font-size: 13px; }
+  footer a { color: #9aa0a6; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>No Mouth Labs — Decks</h1>
+    <p class="sub">Presentation decks &amp; workshop materials, in one place.</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="/agentic-lab/">
+      <span class="tag">Workshop kit</span>
+      <h2>Agentic AI — Workshop Kit</h2>
+      <p>What agentic AI means for your organization. Full deck plus facilitator cheatsheets and participant worksheets.</p>
+    </a>
+
+    <a class="card" href="/ae-agentic/">
+      <span class="tag">Standalone deck</span>
+      <h2>Agentic AI — Standalone Deck</h2>
+      <p>The single-file presentation cut of the agentic-AI talk — no handouts, just the slides.</p>
+    </a>
+
+    <a class="card" href="/siebel-2026/">
+      <span class="tag">Concept deck</span>
+      <h2>Don&rsquo;t Be the Siebel of 2026</h2>
+      <p>Why incumbents miss platform shifts — and how not to repeat the pattern.</p>
+    </a>
+
+    <a class="card" href="/intelligence-arbitrage/">
+      <span class="tag">Results deck</span>
+      <h2>Intelligence Arbitrage — Experiment Results</h2>
+      <p>Findings from the intelligence-arbitrage experiments, with an interactive calculator, scatterplot, and docs.</p>
+    </a>
+  </main>
+
+  <footer>
+    <a href="https://nomouthlabs.com/">nomouthlabs.com</a>
+  </footer>
+</body>
+</html>

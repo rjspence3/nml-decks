@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where You'll Get Stuck (And What To Say) — OutSystems Agentic Technical Lab</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #fff;
+    color: #1a1a2e;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 40px 40px;
+  }
+
+  /* ─── HEADER ─── */
+  .doc-header {
+    border-bottom: 3px solid #E8173E;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  .event-line {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #E8173E;
+    margin-bottom: 6px;
+  }
+  .doc-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1a1a2e;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .doc-subtitle {
+    font-size: 13px;
+    color: #666;
+  }
+
+  /* ─── GAP BLOCK ─── */
+  .gap {
+    margin-bottom: 20px;
+    border: 1px solid #fde68a;
+    border-left: 4px solid #F59E0B;
+    border-radius: 0 8px 8px 0;
+    overflow: hidden;
+  }
+  .gap-header {
+    background: #fffbeb;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid #fde68a;
+  }
+  .gap-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #F59E0B;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .gap-title-block {
+    flex: 1;
+  }
+  .gap-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #b45309;
+    margin-bottom: 3px;
+  }
+  .gap-question {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1a1a2e;
+    line-height: 1.35;
+  }
+  .gap-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ─── WHY HARD ─── */
+  .why-hard {
+    display: flex;
+    gap: 16px;
+  }
+  .why-hard-col {
+    flex: 1;
+  }
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #888;
+    margin-bottom: 5px;
+  }
+  .scenario-text {
+    font-size: 12px;
+    color: #555;
+    font-style: italic;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 8px 10px;
+    line-height: 1.5;
+  }
+  .why-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .why-list li {
+    font-size: 12px;
+    color: #555;
+    padding-left: 12px;
+    position: relative;
+  }
+  .why-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: #F59E0B;
+    font-weight: 700;
+  }
+
+  /* ─── WHAT TO SAY ─── */
+  .answer-section {
+    background: #fff8f8;
+    border-left: 3px solid #E8173E;
+    border-radius: 0 4px 4px 0;
+    padding: 10px 14px;
+  }
+  .answer-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #E8173E;
+    margin-bottom: 6px;
+  }
+  .answer-text {
+    font-size: 12px;
+    color: #333;
+    line-height: 1.65;
+  }
+
+  /* ─── TALKING POINTS ─── */
+  .talking-points {
+    background: #f0f8ff;
+    border: 1px solid #c3dff7;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .tp-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1E6FAA;
+    margin-bottom: 6px;
+  }
+  .tp-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tp-list li {
+    font-size: 11px;
+    color: #1E6FAA;
+    background: #fff;
+    border: 1px solid #c3dff7;
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  /* ─── TRAP WARNING ─── */
+  .trap {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 11px;
+    color: #dc2626;
+    background: #fff1f1;
+    border: 1px solid #fecaca;
+    border-radius: 4px;
+    padding: 7px 10px;
+  }
+  .trap-icon {
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  /* ─── META-LESSON ─── */
+  .meta-box {
+    margin-top: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+  .meta-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #555;
+    margin-bottom: 10px;
+  }
+  .pattern-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pattern-step {
+    flex: 1;
+    min-width: 180px;
+    background: #f8f9fa;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #444;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .pattern-num {
+    font-size: 12px;
+    font-weight: 800;
+    color: #E8173E;
+    flex-shrink: 0;
+  }
+
+  /* ─── FOOTER ─── */
+  .doc-footer {
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .footer-logo {
+    background: #E8173E;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  @media print {
+    @page { margin: 0.7in; size: letter; }
+    body { font-size: 12px; }
+    .page { padding: 0; max-width: 100%; }
+    .gap { break-inside: avoid; }
+    .doc-footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doc-header">
+    <div class="event-line">Q2 AMER Spotlight: Agentic Technical Lab — April 9, 2026</div>
+    <h1 class="doc-title">Where You'll Get Stuck (And What To Say)</h1>
+    <div class="doc-subtitle">3 hard questions · Honest answer frameworks · Bridging phrases that build trust</div>
+  </div>
+
+  <!-- GAP 1 -->
+  <div class="gap">
+    <div class="gap-header">
+      <div class="gap-num">1</div>
+      <div class="gap-title-block">
+        <div class="gap-label">Confidence Gap #1 — Gray Zone Liability</div>
+        <div class="gap-question">"What happens when the agent makes a decision that costs us money, but the cost was technically 'within spec'?"</div>
+      </div>
+    </div>
+    <div class="gap-body">
+      <div class="why-hard">
+        <div class="why-hard-col">
+          <div class="section-label">Example scenario</div>
+          <div class="scenario-text">Agent approved to approve refunds up to $5K. Customer claims product caused injury; agent approves $5K. Later, customer sues for $500K in damages. Agent stayed in guardrails — but you lost half a million.</div>
+        </div>
+        <div class="why-hard-col">
+          <div class="section-label">Why "I'll get back to you" fails</div>
+          <ul class="why-list">
+            <li>Customer hears: "This is a gap in our liability model"</li>
+            <li>Triggers legal review and procurement delays</li>
+            <li>Signals you don't understand the risk they're worried about</li>
+          </ul>
+        </div>
+      </div>
+      <div class="answer-section">
+        <div class="answer-label">What To Say Instead (Honest Answer)</div>
+        <div class="answer-text">
+          <strong>"That's a great question — it's the difference between operational risk and compliance risk.</strong><br><br>
+          Operational risk is 'the agent made a mistake within its guardrails.' That's your operational loss — the agent functioned correctly. You mitigate that by making guardrails smart (not just dollar amounts, but also claim type, customer history, etc.). OutSystems lets you build multi-dimensional guardrails, not just simple thresholds.<br><br>
+          Compliance risk is 'the agent violated a law or regulation.' That's different, and you're protected there because you have the audit trail and the governance record showing 'we set this boundary, the agent stayed in it.'<br><br>
+          For operational losses within guardrails, you assume that risk the same way you assume it when a human does the work. But you mitigate it by making guardrails sophisticated enough that 'within spec' doesn't mean 'unthinking.' Guardrails can involve rule chains — not just dollar amounts, but context checks: claim type, medical history, previous refund count.<br><br>
+          <em>Do you want to talk through what those guardrail dimensions would look like for your refund process? That's where the risk actually goes down."</em>
+        </div>
+      </div>
+      <div class="talking-points">
+        <div class="tp-label">Follow-Up Talking Points</div>
+        <ul class="tp-list">
+          <li>Guardrails can be rule chains, not single-dimensional</li>
+          <li>Audit trail is your legal defense</li>
+          <li>Operational risk is same for AI as humans — mitigate by policy design</li>
+          <li>Show me your refund policy → I'll translate it to agent guardrails</li>
+        </ul>
+      </div>
+      <div class="trap">
+        <span class="trap-icon">⚠</span>
+        <span><strong>Trap to avoid:</strong> Don't say "OutSystems has insurance for this" or "We'll cover agent errors." You can't promise that, and it sets wrong expectations.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAP 2 -->
+  <div class="gap">
+    <div class="gap-header">
+      <div class="gap-num">2</div>
+      <div class="gap-title-block">
+        <div class="gap-label">Confidence Gap #2 — Blast Radius & Kill Switch</div>
+        <div class="gap-question">"If we deploy an agent and it starts taking actions we didn't intend, how fast can we stop it? And in the meantime, what damage can it do?"</div>
+      </div>
+    </div>
+    <div class="gap-body">
+      <div class="why-hard">
+        <div class="why-hard-col">
+          <div class="section-label">Example scenario</div>
+          <div class="scenario-text">Agent connected to Salesforce, payment processor, and email system. If the agent decides to spam all customers or approve refunds without limit — what happens? How fast can we pull the plug?</div>
+        </div>
+        <div class="why-hard-col">
+          <div class="section-label">Why "I'll get back to you" fails</div>
+          <ul class="why-list">
+            <li>Customer is imagining an incident where you're not available</li>
+            <li>Signals you don't have a hardened incident response</li>
+            <li>Sounds like "we haven't thought about this"</li>
+          </ul>
+        </div>
+      </div>
+      <div class="answer-section">
+        <div class="answer-label">What To Say Instead (Structured Answer)</div>
+        <div class="answer-text">
+          <strong>"Good instinct. That's an incident response question, not a product question.</strong><br><br>
+          <strong>Kill switch:</strong> You can disable any agent in the console in &lt;10 seconds. No restart needed, no deployment. The agent stops taking new requests immediately.<br><br>
+          <strong>Real blast radius depends on design:</strong> The agent's damage is bounded by what you gave it access to. If the agent is connected to Salesforce read-only + email-sending, it can spam but can't change data or charge customers. If it's connected to Stripe with write permissions, that's higher risk — you'd typically limit it to refunds under $X, with approval gates above that.<br><br>
+          <strong>Best practice:</strong> Agents doing high-impact actions (payments, refunds, data deletes) should require human approval gates, not just guardrails. Guardrails say 'you can do this.' Approval gates say 'someone has to sign off.' OutSystems supports both.<br><br>
+          <em>What level of access does your use case need? That determines where approval gates go and how much risk you're actually taking."</em>
+        </div>
+      </div>
+      <div class="talking-points">
+        <div class="tp-label">Follow-Up Talking Points</div>
+        <ul class="tp-list">
+          <li>Kill switch: &lt;10s, no restarts needed</li>
+          <li>Damage bounded by what you grant access to</li>
+          <li>Approval gates for high-impact actions</li>
+          <li>Read-only agents can't break things</li>
+          <li>Principle of least privilege</li>
+        </ul>
+      </div>
+      <div class="trap">
+        <span class="trap-icon">⚠</span>
+        <span><strong>Trap to avoid:</strong> Don't say "agents never go rogue" or "we have safeguards that prevent this." Be honest: agents can make mistakes; the question is how to minimize impact and respond fast.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAP 3 -->
+  <div class="gap">
+    <div class="gap-header">
+      <div class="gap-num">3</div>
+      <div class="gap-title-block">
+        <div class="gap-label">Confidence Gap #3 — Evaluation Thresholds</div>
+        <div class="gap-question">"How do you actually evaluate whether an agent is working well enough to go into production? What does 'good enough' look like?"</div>
+      </div>
+    </div>
+    <div class="gap-body">
+      <div class="why-hard">
+        <div class="why-hard-col">
+          <div class="section-label">Example scenario</div>
+          <div class="scenario-text">Deploying an agent for support ticket triage: categorize tickets (billing, technical, sales) and route to the right team. If it misclassifies 5% of tickets, is that acceptable? 1%? What do other companies do?</div>
+        </div>
+        <div class="why-hard-col">
+          <div class="section-label">Why "I'll get back to you" fails</div>
+          <ul class="why-list">
+            <li>Customer is asking a reasonable question (how do we know it's ready?)</li>
+            <li>Signals you don't have a standard</li>
+            <li>Customer fears going live with a broken agent</li>
+          </ul>
+        </div>
+      </div>
+      <div class="answer-section">
+        <div class="answer-label">What To Say Instead (Honest Framework)</div>
+        <div class="answer-text">
+          <strong>"The real answer is: it depends on the cost of being wrong.</strong><br><br>
+          <strong>Low-risk use cases</strong> (ticket triage for routing — human sees the ticket anyway): 90% accuracy is fine. A few misroutes get caught by humans; no damage done.<br><br>
+          <strong>Medium-risk use cases</strong> (refund decisions up to $5K): 96%+ accuracy, because a 4% error rate compounds fast — that's ~4 wrong refunds per 100.<br><br>
+          <strong>High-risk use cases</strong> (customer data access or payment approvals): 99%+ accuracy, or use an approval gate (agent recommends, human approves).<br><br>
+          <strong>How we measure readiness:</strong> (1) Baseline test — run the agent against 100 historical scenarios you've marked 'correct answer.' (2) Threshold decision — you set the bar. "I want to see 95% accuracy before it goes live." (3) Production monitoring — we re-evaluate daily. If accuracy drops below your threshold, you get an alert. (4) Feedback loop — wrong answers in production feed back into evaluation.<br><br>
+          <em>For your ticket triage case: test on 200 historical tickets, aim for 93–95% accuracy (humans disagree on ~5% anyway), deploy with a monitoring alert at 88%. Does that framework make sense? Let's apply it to your specific case."</em>
+        </div>
+      </div>
+      <div class="talking-points">
+        <div class="tp-label">Follow-Up Talking Points</div>
+        <ul class="tp-list">
+          <li>Good enough = cost of error &lt; cost of keeping the human in the loop</li>
+          <li>Test on your historical data, set a threshold based on your risk</li>
+          <li>Daily evaluation catches drift — you're not flying blind</li>
+          <li>Feedback loop improves agent over time</li>
+          <li>Deploy with monitoring; don't guess</li>
+        </ul>
+      </div>
+      <div class="trap">
+        <span class="trap-icon">⚠</span>
+        <span><strong>Trap to avoid:</strong> Don't say "99% accurate" without context — it's meaningless without knowing what "accuracy" measures and what the cost of error is.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- META LESSON -->
+  <div class="meta-box">
+    <div class="meta-title">The Pattern That Works for All 3 Gaps</div>
+    <div class="pattern-row">
+      <div class="pattern-step"><span class="pattern-num">1</span>Acknowledge the concern is real — don't be defensive</div>
+      <div class="pattern-step"><span class="pattern-num">2</span>Reframe it as a design problem, not a product limitation</div>
+      <div class="pattern-step"><span class="pattern-num">3</span>Give the honest framework with concrete thresholds and timings</div>
+      <div class="pattern-step"><span class="pattern-num">4</span>Propose a design conversation: "Want to walk through what this looks like for your use case?"</div>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <span>OutSystems Confidential — Internal Use Only</span>
+    <span class="footer-logo">OutSystems</span>
+    <span>Q2 AMER Spotlight · April 9, 2026</span>
+  </div>
+
+</div>
+</body>
+</html>

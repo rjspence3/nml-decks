@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Questions They'll Ask — AE Worksheet</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: #fff;
+    color: #1a1a2e;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 40px 60px;
+  }
+
+  /* ─── HEADER ─── */
+  .doc-header {
+    border-bottom: 3px solid #E8173E;
+    padding-bottom: 16px;
+    margin-bottom: 24px;
+  }
+  .event-line {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #E8173E;
+    margin-bottom: 6px;
+  }
+  .doc-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #1a1a2e;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .doc-subtitle {
+    font-size: 13px;
+    color: #666;
+  }
+
+  /* ─── CONCEPT BLOCK ─── */
+  .concept {
+    margin-bottom: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .concept-header {
+    background: #f8f9fa;
+    padding: 10px 16px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .concept-number {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #E8173E;
+    white-space: nowrap;
+  }
+  .concept-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #1a1a2e;
+  }
+
+  /* ─── QUESTION ITEMS ─── */
+  .question-item {
+    padding: 10px 16px;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .question-item:last-child { border-bottom: none; }
+  .question-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+  }
+  .question-text::before { content: '"'; color: #999; }
+  .question-text::after  { content: '"'; color: #999; }
+  .question-subtext {
+    font-size: 11px;
+    color: #999;
+    font-style: italic;
+    margin-bottom: 8px;
+  }
+
+  /* ─── NOTES BOX ─── */
+  .notes-box {
+    margin-top: 4px;
+    padding: 8px 10px 4px;
+    background: #fafafa;
+    border: 1px dashed #d1d5db;
+    border-radius: 4px;
+  }
+  .notes-label {
+    font-size: 9px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #bbb;
+    margin-bottom: 5px;
+  }
+  .notes-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .notes-line {
+    height: 1px;
+    background: #e5e7eb;
+    width: 100%;
+  }
+
+  /* ─── AE ANSWER REFERENCE ─── */
+  .answer-hint {
+    margin: 6px 16px 10px;
+    font-size: 11px;
+    color: #888;
+    font-style: italic;
+    background: #fff8f8;
+    border-left: 3px solid #fca5a5;
+    padding: 6px 10px;
+    border-radius: 0 4px 4px 0;
+  }
+  .answer-hint strong {
+    color: #E8173E;
+    font-style: normal;
+  }
+
+  /* ─── FOOTER ─── */
+  .doc-footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .footer-logo {
+    background: #E8173E;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 3px;
+    letter-spacing: 0.05em;
+  }
+
+  @media print {
+    @page { margin: 0.75in; size: letter; }
+    body { font-size: 12px; }
+    .page { padding: 0; max-width: 100%; }
+    .concept { break-inside: avoid; }
+    .notes-line { background: #ccc; }
+    .doc-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      padding: 6px 40px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="doc-header">
+    <div class="event-line">Q2 AMER Spotlight: Agentic Technical Lab — April 9, 2026</div>
+    <h1 class="doc-title">Real Questions They'll Ask — AE Worksheet</h1>
+    <div class="doc-subtitle">Write your own answers. Customize to your account. Know this before the call.</div>
+  </div>
+
+  <!-- CONCEPT 1 -->
+  <div class="concept">
+    <div class="concept-header">
+      <span class="concept-number">Concept 1</span>
+      <span class="concept-title">Orchestration</span>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">If I have multiple AI tools, do they know about each other? What happens when two AI agents give conflicting instructions?</div>
+      <div class="question-subtext">What they're really asking: Can we trust multiple agents to work together without creating chaos?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">How do we prevent agents from duplicating effort or stepping on each other's toes?</div>
+      <div class="question-subtext">What they're really asking: Is there a single source of truth when multiple agents see the same task?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">Do we need a 'central controller' to manage all the agents, or can they be independent?</div>
+      <div class="question-subtext">What they're really asking: How much human control do we need to keep in the system?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What's the difference between orchestrating agents vs. just having one smart agent do everything?</div>
+      <div class="question-subtext">What they're really asking: Why would we add complexity instead of just making one better AI?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-hint"><strong>Reference 30-sec answer:</strong> "Orchestration means specialists, not generalists. A customer service agent handles support, a pricing agent handles quotes. The orchestrator routes tasks to the right specialist. Think smart dispatcher, not group chat."</div>
+  </div>
+
+  <!-- CONCEPT 2 -->
+  <div class="concept">
+    <div class="concept-header">
+      <span class="concept-number">Concept 2</span>
+      <span class="concept-title">Governance vs. Guardrails</span>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">Who is actually responsible when an AI agent makes a mistake that costs us money?</div>
+      <div class="question-subtext">What they're really asking: Can we really be held liable? What's our defense?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">How do we prevent a rogue agent from accessing systems it shouldn't have access to?</div>
+      <div class="question-subtext">What they're really asking: Can agents steal data? Can they exfiltrate information?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What's the difference between 'guardrails' and 'governance'? Don't we need both?</div>
+      <div class="question-subtext">What they're really asking: Is guardrails enough, or do we need humans watching all the time?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">If we approve an agent to do X, how do we make sure it doesn't do Y on the side?</div>
+      <div class="question-subtext">What they're really asking: How do we stop mission drift?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What does the audit trail actually show? Can we prove what the agent did and why?</div>
+      <div class="question-subtext">What they're really asking: Will regulators accept AI decision records as defensible?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-hint"><strong>Reference 30-sec answer:</strong> "Guardrails are the rules. Governance is how you monitor and enforce them. Accountability stays with your company. OutSystems gives you audit trails and approval gates — every decision is traceable."</div>
+  </div>
+
+  <!-- CONCEPT 3 -->
+  <div class="concept">
+    <div class="concept-header">
+      <span class="concept-number">Concept 3</span>
+      <span class="concept-title">A2A Protocols / MCP</span>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">How exactly do AI tools connect to our existing systems? Do we have to build custom code for each integration?</div>
+      <div class="question-subtext">What they're really asking: Is this a nightmare of custom integrations or is there a standard way?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">Our CRM, ERP, and data warehouse are from different vendors. How does one agent talk to all of them?</div>
+      <div class="question-subtext">What they're really asking: Do we need a separate integration for each system-to-agent pair?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">Can agents securely access sensitive data in our systems without giving them full read/write permissions?</div>
+      <div class="question-subtext">What they're really asking: How do we limit what the agent can see and do?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-hint"><strong>Reference 30-sec answer:</strong> "MCP is like USB-C for AI — a universal connector. OutSystems has 400+ pre-built connectors. Your agent talks to Salesforce, SAP, your data warehouse on day one. No blanket permissions — you control exactly what the agent can access."</div>
+  </div>
+
+  <!-- CONCEPT 4 -->
+  <div class="concept">
+    <div class="concept-header">
+      <span class="concept-number">Concept 4</span>
+      <span class="concept-title">Agent Deployment</span>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">Where do agents actually run? On our servers, in the cloud, on the vendor's infrastructure?</div>
+      <div class="question-subtext">What they're really asking: Is this on-prem, cloud, or hybrid? Who controls it?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">If agents run in the cloud, are we surrendering control of our data?</div>
+      <div class="question-subtext">What they're really asking: Where does sensitive data live? Can our regulators audit it?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What's the cost model? Do we pay per agent, per API call, per month?</div>
+      <div class="question-subtext">What they're really asking: How do costs scale as we add more agents?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">How quickly can we get from 'we want an agent' to 'it's in production'?</div>
+      <div class="question-subtext">What they're really asking: Will this take a year, or can we go live in weeks?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-hint"><strong>Reference 30-sec answer:</strong> "OutSystems deploys agents in 4 weeks, not 6 months. You choose where they run — your data center, your cloud, or our managed cloud with HIPAA/SOC 2. Per-agent, per-month pricing. No surprise API costs. You own your data."</div>
+  </div>
+
+  <!-- CONCEPT 5 -->
+  <div class="concept">
+    <div class="concept-header">
+      <span class="concept-number">Concept 5</span>
+      <span class="concept-title">LLM in an Agent System</span>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What's the actual difference between an LLM and an AI agent? Aren't they the same thing?</div>
+      <div class="question-subtext">What they're really asking: Is 'agentic AI' just marketing, or is there a real difference?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">If we swap out the LLM (e.g., OpenAI → Google → Claude), does the agent still work?</div>
+      <div class="question-subtext">What they're really asking: Are we locked into OpenAI, or can we switch models?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What does the agent do that the LLM doesn't? Why isn't just using ChatGPT enough?</div>
+      <div class="question-subtext">What they're really asking: What am I paying extra for?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-hint"><strong>Reference 30-sec answer:</strong> "LLM is the brain. Agent is the body with a brain — it calls the CRM, queries the database, sends the email. ChatGPT answers. An agent executes. OutSystems: use any LLM you want, not locked in. The agent's value is orchestration + memory + integrations."</div>
+  </div>
+
+  <!-- CONCEPT 6 -->
+  <div class="concept">
+    <div class="concept-header">
+      <span class="concept-number">Concept 6</span>
+      <span class="concept-title">Evals</span>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">How do you test something that gives a different answer every time? Doesn't that break testing?</div>
+      <div class="question-subtext">What they're really asking: How can you have confidence in something that's unpredictable?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">What counts as 'good enough' for an AI agent? How do you measure success?</div>
+      <div class="question-subtext">What they're really asking: Is 90% accuracy acceptable, or do we need higher?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">Can we test an agent before it goes live, or do we just have to run it and see?</div>
+      <div class="question-subtext">What they're really asking: Can we avoid going live with a broken agent?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-item">
+      <div class="question-text">How often do we need to re-test the agent? Does it degrade over time?</div>
+      <div class="question-subtext">What they're really asking: Is this a one-time test or ongoing maintenance?</div>
+      <div class="notes-box">
+        <div class="notes-label">My Answer / Notes</div>
+        <div class="notes-lines">
+          <div class="notes-line"></div>
+          <div class="notes-line"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="answer-hint"><strong>Reference 30-sec answer:</strong> "Run the agent through scenarios 10–20 times and score quality across dimensions. Set a quality bar ('95% accurate on refund decisions'), run daily evaluations in production, alert if quality drops. OutSystems embeds this into your deployment pipeline."</div>
+  </div>
+
+  <div class="doc-footer">
+    <span>OutSystems Confidential | Q2 AMER Spotlight</span>
+    <span class="footer-logo">OutSystems</span>
+    <span>AE Worksheet · April 9, 2026</span>
+  </div>
+
+</div>
+</body>
+</html>

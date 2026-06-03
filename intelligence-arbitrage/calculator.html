@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligence Arbitrage Calculator</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .app {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      margin-bottom: 2rem;
+    }
+    .header-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 0.5rem;
+    }
+    .header-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+    .header-subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    /* Cards */
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+    .card-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
+
+    /* Layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 640px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Form controls */
+    .field { margin-bottom: 1.25rem; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-bottom: 0.4rem;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.75rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    select:focus, input:focus {
+      border-color: #3b82f6;
+    }
+    select option {
+      background: #1e293b;
+    }
+
+    /* Slider */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 4px;
+      background: #334155;
+      border-radius: 2px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: #3b82f6;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .slider-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      min-width: 6rem;
+      text-align: right;
+    }
+
+    /* Task tabs */
+    .task-tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .task-tab {
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .task-tab:hover {
+      border-color: #475569;
+      color: #e2e8f0;
+    }
+    .task-tab.active {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Accuracy bars */
+    .acc-bar-row {
+      margin-bottom: 0.75rem;
+    }
+    .acc-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-bottom: 0.3rem;
+    }
+    .acc-bar-label strong {
+      color: #e2e8f0;
+    }
+    .acc-bar-track {
+      background: #0f172a;
+      border-radius: 4px;
+      height: 8px;
+      overflow: hidden;
+    }
+    .acc-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* Big numbers */
+    .stat-block {
+      text-align: center;
+      padding: 0.75rem 0;
+    }
+    .stat-value {
+      font-size: 2.25rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Verdict banner */
+    .verdict {
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      margin-bottom: 1rem;
+    }
+    .verdict.win   { background: #052e16; border: 1px solid #166534; color: #86efac; }
+    .verdict.mixed { background: #1c1208; border: 1px solid #854d0e; color: #fde68a; }
+    .verdict.loss  { background: #1a0a0a; border: 1px solid #991b1b; color: #fca5a5; }
+    .verdict strong { display: block; margin-bottom: 0.2rem; font-size: 0.9rem; }
+
+    /* Cost table */
+    .cost-table {
+      width: 100%;
+      font-size: 0.82rem;
+      border-collapse: collapse;
+    }
+    .cost-table tr + tr td {
+      border-top: 1px solid #1e293b;
+    }
+    .cost-table td {
+      padding: 0.45rem 0;
+      color: #94a3b8;
+    }
+    .cost-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .cost-table .savings-row td { color: #4ade80; }
+    .cost-table .loss-row td { color: #f87171; }
+
+    /* Section divider */
+    .section-title {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #475569;
+      margin: 1rem 0 0.75rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    /* Toggle link */
+    .toggle-link {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.78rem;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 1.5rem;
+      font-size: 0.72rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+    .footer a { color: #475569; }
+
+    /* Divider line */
+    hr { border: none; border-top: 1px solid #1e293b; margin: 1rem 0; }
+
+    .pill {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .pill-green { background: #052e16; color: #86efac; border: 1px solid #166534; }
+    .pill-amber { background: #1c1208; color: #fde68a; border: 1px solid #854d0e; }
+    .pill-red   { background: #1a0a0a; color: #fca5a5; border: 1px solid #991b1b; }
+    .pill-blue  { background: #0c1a3b; color: #93c5fd; border: 1px solid #1d4ed8; }
+  </style>
+</head>
+<body>
+<nav style="background:#1a1d27;border-bottom:1px solid #2e3345;padding:0.75rem 1.5rem;display:flex;gap:1.5rem;align-items:center;font-size:0.875rem;">
+  <span style="color:#6c8cff;font-weight:600;">Intelligence Arbitrage</span>
+  <a href="index.html" style="color:#8b8fa3;text-decoration:none;">Dashboard</a>
+  <a href="scatterplot.html" style="color:#8b8fa3;text-decoration:none;">Scatterplot</a>
+  <a href="calculator.html" style="color:#6c8cff;text-decoration:none;">Calculator</a>
+  <a href="docs.html" style="color:#8b8fa3;text-decoration:none;">Documentation</a>
+</nav>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useMemo } = React;
+
+// ── Accuracy data (n=200, binarized, McNemar's test) ─────────────────────────
+// Source: experiments/unified/ — unified baseline + MIPROv2 evaluation
+const ACCURACY = {
+  "phi4":        { agentic: { base: 0.795, mipro: 0.795 }, analysis: { base: 0.880, mipro: 0.880 }, rag: { base: 0.825, mipro: 0.855 }, synthesis: { base: 0.915, mipro: 0.955 } },
+  "mistral":     { agentic: { base: 0.530, mipro: 0.665 }, analysis: { base: 0.830, mipro: 0.860 }, rag: { base: 0.750, mipro: 0.750 }, synthesis: { base: 0.980, mipro: 0.975 } },
+  "qwen2.5_7b":  { agentic: { base: 0.685, mipro: 0.735 }, analysis: { base: 0.880, mipro: 0.875 }, rag: { base: 0.835, mipro: 0.870 }, synthesis: { base: 0.965, mipro: 0.965 } },
+  "gpt-4o":      { agentic: { base: 0.810, mipro: 0.830 }, analysis: { base: 0.915, mipro: 0.915 }, rag: { base: 0.860, mipro: 0.900 }, synthesis: { base: 0.975, mipro: 0.980 } },
+  "gpt-5.2":     { agentic: { base: 0.795, mipro: 0.795 }, analysis: { base: 0.950, mipro: 0.950 }, rag: { base: 0.820, mipro: 0.870 }, synthesis: { base: 0.815, mipro: 0.935 } },
+};
+
+// ── Model metadata ────────────────────────────────────────────────────────────
+const MODEL_META = {
+  "phi4":       { label: "Phi-4 (14B)", params: "14B", host: "RunPod" },
+  "mistral":    { label: "Mistral (7B)", params: "7B", host: "RunPod" },
+  "qwen2.5_7b": { label: "Qwen 2.5 (7B)", params: "7B", host: "RunPod" },
+  "gpt-4o":     { label: "GPT-4o", params: "API", host: "OpenAI" },
+  "gpt-5.2":    { label: "GPT-5.2", params: "API", host: "OpenAI" },
+};
+
+const TASKS = [
+  { id: "agentic",  label: "Agentic",  desc: "Multi-hop reasoning (StrategyQA)" },
+  { id: "analysis", label: "Analysis", desc: "Boolean QA (BoolQ)" },
+  { id: "rag",      label: "RAG",      desc: "Retrieval QA (SQuAD)" },
+  { id: "synthesis",label: "Synthesis",desc: "Summarization (XSum), binarized at F1≥0.35" },
+];
+
+// ── Default pricing: per 1,000 calls ─────────────────────────────────────────
+// API models: OpenAI list prices, typical call ~500 input + 150 output tokens.
+// Budget models: RunPod serverless, A10G (7B) or A100 (14B), ~1.5–3s per call.
+const DEFAULT_COSTS = {
+  "gpt-4o":     2.50,
+  "gpt-5.2":   12.00,
+  "phi4":       0.60,
+  "mistral":    0.25,
+  "qwen2.5_7b": 0.25,
+};
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function fmt(n) {
+  if (Math.abs(n) >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
+  if (Math.abs(n) >= 1_000)     return `$${(n / 1_000).toFixed(1)}K`;
+  return `$${n.toFixed(0)}`;
+}
+
+function fmtPct(n) {
+  const sign = n >= 0 ? "+" : "";
+  return `${sign}${(n * 100).toFixed(1)}pp`;
+}
+
+function fmtVolume(v) {
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M/mo`;
+  if (v >= 1_000)     return `${(v / 1_000).toFixed(0)}K/mo`;
+  return `${v}/mo`;
+}
+
+// Log slider: 1K – 10M
+const SLIDER_MIN = 3;   // log10(1K)
+const SLIDER_MAX = 7;   // log10(10M)
+
+function sliderToVolume(s) { return Math.round(Math.pow(10, s)); }
+function volumeToSlider(v) { return Math.log10(Math.max(1, v)); }
+
+// Accuracy bar colors
+const BAR_COLORS = {
+  api:    "#3b82f6",  // blue — API baseline
+  base:   "#64748b",  // slate — budget baseline
+  mipro:  "#22c55e",  // green — budget + MIPROv2
+};
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+function AccBar({ label, value, color, reference }) {
+  const pct = (value * 100).toFixed(1);
+  const width = `${value * 100}%`;
+  const delta = reference !== undefined ? value - reference : null;
+  return (
+    <div className="acc-bar-row">
+      <div className="acc-bar-label">
+        <strong>{label}</strong>
+        <span>
+          {pct}%
+          {delta !== null && delta !== 0 && (
+            <span style={{ color: delta > 0 ? "#4ade80" : "#f87171", marginLeft: "0.4rem" }}>
+              {fmtPct(delta)}
+            </span>
+          )}
+        </span>
+      </div>
+      <div className="acc-bar-track">
+        <div className="acc-bar-fill" style={{ width, background: color }} />
+      </div>
+    </div>
+  );
+}
+
+function CostEditor({ costs, onChange }) {
+  return (
+    <div style={{ marginTop: "0.75rem" }}>
+      <div style={{ fontSize: "0.75rem", color: "#64748b", marginBottom: "0.5rem" }}>
+        Cost per 1,000 calls (edit to match your pricing)
+      </div>
+      {Object.entries(costs).map(([key, val]) => (
+        <div key={key} style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.35rem" }}>
+          <span style={{ fontSize: "0.78rem", color: "#94a3b8", minWidth: "7rem" }}>
+            {MODEL_META[key].label}
+          </span>
+          <span style={{ color: "#475569", fontSize: "0.8rem" }}>$</span>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={val}
+            onChange={e => onChange({ ...costs, [key]: parseFloat(e.target.value) || 0 })}
+            style={{ width: "5rem", padding: "0.25rem 0.5rem", fontSize: "0.82rem" }}
+          />
+          <span style={{ fontSize: "0.7rem", color: "#475569" }}>/ 1K calls</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+function Calculator() {
+  const [task, setTask]               = useState("analysis");
+  const [apiModel, setApiModel]       = useState("gpt-4o");
+  const [budgetModel, setBudgetModel] = useState("qwen2.5_7b");
+  const [sliderVal, setSliderVal]     = useState(5);   // 10^5 = 100K/mo
+  const [errorCost, setErrorCost]     = useState(0);   // $ per wrong answer
+  const [costs, setCosts]             = useState(DEFAULT_COSTS);
+  const [showCosts, setShowCosts]     = useState(false);
+
+  const volume = sliderToVolume(sliderVal);
+
+  const stats = useMemo(() => {
+    const apiAcc    = ACCURACY[apiModel][task].base;
+    const budgetBase = ACCURACY[budgetModel][task].base;
+    const budgetMipro = ACCURACY[budgetModel][task].mipro;
+
+    const apiMonthly    = (volume / 1000) * costs[apiModel];
+    const budgetMonthly = (volume / 1000) * costs[budgetModel];
+    const costSavings   = apiMonthly - budgetMonthly;
+
+    // Accuracy impact: positive delta = budget is more accurate (bonus)
+    const accDelta        = budgetMipro - apiAcc;
+    const accImpactMonth  = accDelta * volume * errorCost;
+    const netMonthly      = costSavings + accImpactMonth;
+    const annualSavings   = netMonthly * 12;
+
+    // ROI relative to budget monthly spend
+    const roi = budgetMonthly > 0 ? (netMonthly / budgetMonthly) * 100 : Infinity;
+
+    // Cost reduction %
+    const costReduction = apiMonthly > 0 ? (costSavings / apiMonthly) * 100 : 0;
+
+    return {
+      apiAcc, budgetBase, budgetMipro, accDelta,
+      apiMonthly, budgetMonthly, costSavings, accImpactMonth,
+      netMonthly, annualSavings, roi, costReduction,
+    };
+  }, [task, apiModel, budgetModel, volume, errorCost, costs]);
+
+  // Verdict
+  const verdict = useMemo(() => {
+    const { accDelta, netMonthly, costSavings, budgetMipro, apiAcc } = stats;
+    const accOk = budgetMipro >= apiAcc - 0.01; // within 1pp
+    if (netMonthly > 0 && accOk) {
+      return {
+        type: "win",
+        title: "Full arbitrage",
+        body: `Optimized ${MODEL_META[budgetModel].label} matches ${MODEL_META[apiModel].label} accuracy and costs ${stats.costReduction.toFixed(0)}% less.`,
+      };
+    }
+    if (netMonthly > 0 && !accOk) {
+      const gap = (-accDelta * 100).toFixed(1);
+      return {
+        type: "mixed",
+        title: "Cost savings with accuracy trade-off",
+        body: `${gap}pp lower accuracy than ${MODEL_META[apiModel].label}. Set an error cost to quantify whether the savings outweigh the gap.`,
+      };
+    }
+    if (netMonthly <= 0 && accDelta > 0.01) {
+      return {
+        type: "mixed",
+        title: "Better accuracy, slightly higher cost",
+        body: `Optimized ${MODEL_META[budgetModel].label} is ${(accDelta * 100).toFixed(1)}pp more accurate — worth it if errors are costly.`,
+      };
+    }
+    return {
+      type: "loss",
+      title: "Not recommended",
+      body: `The budget model underperforms on both cost and accuracy for this task/model combination.`,
+    };
+  }, [stats, budgetModel, apiModel]);
+
+  const taskInfo = TASKS.find(t => t.id === task);
+  const sigBadge = (model, taskId) => {
+    // Statistically significant improvements (from McNemar's test, Bonferroni-corrected α=0.0025)
+    const sig = {
+      "mistral:agentic": true,
+      "gpt-5.2:synthesis": true,
+    };
+    return sig[`${model}:${taskId}`];
+  };
+
+  return (
+    <div className="app">
+      <div className="header">
+        <div className="header-eyebrow">Intelligence Arbitrage</div>
+        <div className="header-title">ROI Calculator</div>
+        <div className="header-subtitle">
+          Can an optimized local model replace a frontier API at scale?
+          Accuracy figures from n=200 holdout evaluation with McNemar's paired test.
+        </div>
+      </div>
+
+      {/* ── Row 1: inputs ─────────────────────────────────────────────── */}
+      <div className="two-col" style={{ alignItems: "start" }}>
+
+        {/* Left: Config */}
+        <div className="card">
+          <div className="card-label">Configuration</div>
+
+          <div className="field">
+            <label>Task type</label>
+            <div className="task-tabs">
+              {TASKS.map(t => (
+                <button
+                  key={t.id}
+                  className={`task-tab ${task === t.id ? "active" : ""}`}
+                  onClick={() => setTask(t.id)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div style={{ fontSize: "0.72rem", color: "#475569", marginTop: "0.4rem" }}>
+              {taskInfo.desc}
+            </div>
+          </div>
+
+          <div className="field">
+            <label>API model (current / ceiling)</label>
+            <select value={apiModel} onChange={e => setApiModel(e.target.value)}>
+              <option value="gpt-4o">GPT-4o  —  ${DEFAULT_COSTS["gpt-4o"].toFixed(2)}/1K calls</option>
+              <option value="gpt-5.2">GPT-5.2  —  ${DEFAULT_COSTS["gpt-5.2"].toFixed(2)}/1K calls</option>
+            </select>
+          </div>
+
+          <div className="field">
+            <label>Budget model (optimized with MIPROv2)</label>
+            <select value={budgetModel} onChange={e => setBudgetModel(e.target.value)}>
+              <option value="qwen2.5_7b">Qwen 2.5-7B  —  ${DEFAULT_COSTS["qwen2.5_7b"].toFixed(2)}/1K calls</option>
+              <option value="mistral">Mistral-7B  —  ${DEFAULT_COSTS["mistral"].toFixed(2)}/1K calls</option>
+              <option value="phi4">Phi-4 (14B)  —  ${DEFAULT_COSTS["phi4"].toFixed(2)}/1K calls</option>
+            </select>
+          </div>
+
+          <div className="field">
+            <label>Monthly call volume</label>
+            <div className="slider-row">
+              <input
+                type="range"
+                min={SLIDER_MIN}
+                max={SLIDER_MAX}
+                step={0.05}
+                value={sliderVal}
+                onChange={e => setSliderVal(parseFloat(e.target.value))}
+              />
+              <span className="slider-value">{fmtVolume(volume)}</span>
+            </div>
+          </div>
+
+          <div className="field">
+            <label>
+              Error cost&nbsp;
+              <span style={{ color: "#475569" }}>($ per wrong answer, optional)</span>
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={errorCost}
+              onChange={e => setErrorCost(parseFloat(e.target.value) || 0)}
+              placeholder="0.00"
+            />
+          </div>
+
+          <div style={{ marginTop: "0.25rem" }}>
+            <button className="toggle-link" onClick={() => setShowCosts(v => !v)}>
+              {showCosts ? "Hide" : "Edit"} pricing assumptions
+            </button>
+            {showCosts && <CostEditor costs={costs} onChange={setCosts} />}
+          </div>
+        </div>
+
+        {/* Right: Results */}
+        <div>
+
+          {/* Verdict */}
+          <div className={`verdict ${verdict.type}`}>
+            <strong>{verdict.title}</strong>
+            {verdict.body}
+          </div>
+
+          {/* Big stats */}
+          <div className="card" style={{ marginBottom: "1rem" }}>
+            <div className="stats-row">
+              <div className="stat-block">
+                <div className="stat-value" style={{ color: stats.netMonthly >= 0 ? "#4ade80" : "#f87171" }}>
+                  {fmt(Math.abs(stats.netMonthly))}
+                </div>
+                <div className="stat-label">{stats.netMonthly >= 0 ? "saved" : "extra cost"} / mo</div>
+              </div>
+              <div className="stat-block">
+                <div className="stat-value" style={{ color: stats.annualSavings >= 0 ? "#4ade80" : "#f87171" }}>
+                  {fmt(Math.abs(stats.annualSavings))}
+                </div>
+                <div className="stat-label">{stats.annualSavings >= 0 ? "saved" : "extra cost"} / yr</div>
+              </div>
+              <div className="stat-block">
+                <div className="stat-value" style={{ color: stats.roi >= 0 ? "#60a5fa" : "#f87171" }}>
+                  {isFinite(stats.roi) ? `${stats.roi.toFixed(0)}%` : "∞"}
+                </div>
+                <div className="stat-label">ROI</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Accuracy */}
+          <div className="card" style={{ marginBottom: "1rem" }}>
+            <div className="card-label">
+              Accuracy on {taskInfo.label}
+              {sigBadge(budgetModel, task) && (
+                <span className="pill pill-green" style={{ marginLeft: "0.5rem" }}>
+                  stat. significant
+                </span>
+              )}
+            </div>
+            <AccBar
+              label={`${MODEL_META[apiModel].label} (baseline)`}
+              value={stats.apiAcc}
+              color={BAR_COLORS.api}
+            />
+            <AccBar
+              label={`${MODEL_META[budgetModel].label} (baseline)`}
+              value={stats.budgetBase}
+              color={BAR_COLORS.base}
+              reference={stats.apiAcc}
+            />
+            <AccBar
+              label={`${MODEL_META[budgetModel].label} + MIPROv2`}
+              value={stats.budgetMipro}
+              color={BAR_COLORS.mipro}
+              reference={stats.apiAcc}
+            />
+            <div style={{ fontSize: "0.72rem", color: "#475569", marginTop: "0.5rem" }}>
+              MIPROv2 lift: {fmtPct(stats.budgetMipro - stats.budgetBase)} over unoptimized budget model
+            </div>
+          </div>
+
+          {/* Cost breakdown */}
+          <div className="card">
+            <div className="card-label">Monthly cost breakdown</div>
+            <table className="cost-table">
+              <tbody>
+                <tr>
+                  <td>{MODEL_META[apiModel].label}</td>
+                  <td>{fmt(stats.apiMonthly)}</td>
+                </tr>
+                <tr>
+                  <td>{MODEL_META[budgetModel].label} + MIPROv2</td>
+                  <td>{fmt(stats.budgetMonthly)}</td>
+                </tr>
+                <tr className={stats.costSavings >= 0 ? "savings-row" : "loss-row"}>
+                  <td>Cost savings</td>
+                  <td>{stats.costSavings >= 0 ? "" : "–"}{fmt(Math.abs(stats.costSavings))} ({stats.costReduction.toFixed(0)}%)</td>
+                </tr>
+                {errorCost > 0 && (
+                  <>
+                    <tr>
+                      <td colSpan={2} style={{ paddingTop: "0.75rem", color: "#475569", fontSize: "0.72rem" }}>
+                        Accuracy impact (${errorCost}/error × {Math.round(Math.abs(stats.accDelta) * volume).toLocaleString()} extra errors/mo)
+                      </td>
+                    </tr>
+                    <tr className={stats.accImpactMonth >= 0 ? "savings-row" : "loss-row"}>
+                      <td>Accuracy value</td>
+                      <td>{stats.accImpactMonth >= 0 ? "+" : ""}{fmt(stats.accImpactMonth)}</td>
+                    </tr>
+                    <tr style={{ borderTop: "1px solid #334155" }}>
+                      <td style={{ paddingTop: "0.5rem", fontWeight: 600, color: "#e2e8f0" }}>Net monthly</td>
+                      <td style={{ paddingTop: "0.5rem", fontWeight: 700, color: stats.netMonthly >= 0 ? "#4ade80" : "#f87171" }}>
+                        {fmt(stats.netMonthly)}
+                      </td>
+                    </tr>
+                  </>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="footer">
+        <strong style={{ color: "#475569" }}>Data sources:</strong>{" "}
+        Accuracy from n=200 holdout evaluation, seed=42, binarized at F1≥0.35 for Synthesis.
+        Statistical tests: McNemar's exact test, Bonferroni-corrected α=0.0025 (20 comparisons).
+        Statistically significant improvements: Mistral + MIPROv2 on Agentic (p&lt;0.0001), GPT-5.2 + MIPROv2 on Synthesis (p&lt;0.0001).
+        Pricing estimates reflect OpenAI list prices and RunPod serverless A10G/A100 costs as of early 2026;
+        edit via "Edit pricing assumptions" to match your actual contract.
+        <br /><br />
+        <a href="https://github.com/anthropics/dspy">DSPy</a> ·
+        MIPROv2 optimizer · RunPod vLLM serverless
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<Calculator />);
+</script>
+</body>
+</html>
